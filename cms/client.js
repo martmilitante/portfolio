@@ -31,3 +31,34 @@ form?.addEventListener("submit",async event=>{
   } catch(e) { output.textContent=e.message||"Upload failed. Please try again."; }
   finally {button.disabled=false;}
 });
+
+
+for (const editorForm of document.querySelectorAll("form[data-studio-action]")) {
+  editorForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const status = editorForm.querySelector("[data-submit-status]");
+    const button = editorForm.querySelector("button[type=submit]");
+    if (button.disabled) return;
+    button.disabled = true;
+    status.textContent = "Working…";
+    try {
+      const result = await fetch(editorForm.action, {
+        method: "POST", credentials: "same-origin", redirect: "error",
+        headers: { Accept: "application/json" },
+        body: new URLSearchParams(new FormData(editorForm)),
+      });
+      const data = await result.json().catch(() => null);
+      if (!result.ok || data?.ok !== true || typeof data.next !== "string") {
+        throw new Error(data?.error || "Couldn’t finish. Check the draft and try again.");
+      }
+      const next = new URL(data.next, location.origin);
+      if (next.origin !== location.origin || !next.pathname.startsWith("/posts/")) {
+        throw new Error("Saved, but the editor couldn’t reopen the post. Return to Posts.");
+      }
+      location.assign(next.href);
+    } catch (error) {
+      status.textContent = error.message || "Couldn’t finish. Check the draft and try again.";
+      button.disabled = false;
+    }
+  });
+}
