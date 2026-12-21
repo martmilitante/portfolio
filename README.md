@@ -177,3 +177,41 @@ For Google AdSense, verify site ownership in the owner's publisher account,
 obtain site approval, and configure the required consent setup before enabling
 network tags. Use only the seller lines issued by the approved provider for
 ads.txt. No network ad code, publisher identity, or invented ads.txt is bundled.
+
+## Blog database (Vercel)
+
+The portfolio uses Vercel's Next.js server runtime for the blog. Without
+`BLOG_DATABASE_URL`, the site continues serving the three bundled launch posts.
+Use a **dedicated Postgres database for the portfolio**, not Crawlvero's database.
+Do not point Preview deployments at the production database.
+
+1. Create the database, then supply its direct writer URL privately as
+   `BLOG_DATABASE_ADMIN_URL` to your local shell. Never put this writer secret in
+   a deployment or commit it. Run `npm run blog:db -- init` to create the schema
+   and copy the three published posts. This is transactional and safe to rerun:
+   it does not overwrite existing posts. Run `npm run blog:db -- check` to verify
+   the published copy before connecting the site.
+2. Create a separate login in the provider for the site and grant it
+   `USAGE ON SCHEMA public` and
+   `SELECT ON portfolio_published_blog_posts` only. Do not grant it table access
+   or membership in the writer role. Use its pooled, TLS-protected URL for
+   `BLOG_DATABASE_URL` in the target Vercel environment. Keep both URLs
+   server-side; neither takes a `NEXT_PUBLIC_` prefix. Verify the new deployment
+   on a preview using a separate seeded database, then redeploy production
+   using its own seeded database. Keep any provider-injected write credentials
+   out of runtime environments.
+3. Check the blog list, all three existing URLs, RSS, and the sitemap. Confirm
+   that a test draft does not appear in any public surface on the preview.
+   If a rollback is needed, remove `BLOG_DATABASE_URL` and redeploy to return
+   to the three bundled launch posts without deleting the database. Posts
+   created after the migration stay in the database but aren't in that fallback.
+
+To save an unpublished draft from your trusted terminal, copy an object from
+`lib/launch-posts.json` into a separate JSON file, replace its content and slug,
+and run `npm run blog:db -- draft path/to/draft.json`. Re-running updates an
+unpublished draft with that slug; it won't overwrite a published post. The date
+in the example JSON is ignored when saving a draft. Review the draft file,
+then explicitly publish with `npm run blog:db -- publish your-slug`. The
+article is available at its URL right away; the list, sitemap and RSS refresh
+on requests after the short cache interval. There is no public writing endpoint
+or automatic publishing.
