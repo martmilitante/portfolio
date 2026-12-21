@@ -96,6 +96,7 @@ export default function Projects() {
                   </div>
                 </CardContent>
 
+                {(project.codeUrl || project.liveUrl) && (
                 <CardFooter className="flex justify-between border-t border-white/5 pt-4 gap-2">
                   <Button
                     variant="ghost"
@@ -136,6 +137,7 @@ export default function Projects() {
                     )}
                   </Button>
                 </CardFooter>
+                )}
               </Card>
             </motion.div>
           ))}
