@@ -156,3 +156,24 @@ See the [Next.js deployment documentation](https://nextjs.org/docs/deployment) f
 - [React Documentation](https://react.dev/)
 - [TypeScript Handbook](https://www.typescriptlang.org/docs/)
 - [Tailwind CSS Documentation](https://tailwindcss.com/docs)
+
+## Tech blog and discovery
+
+Published articles are rendered as static HTML from `lib/posts.ts`. Add an
+original, reviewed post with its own slug, description, author-visible byline,
+topic, date and helpful references. Preview drafts privately; do not add drafts
+to the public index, RSS feed or sitemap. The production sitemap is
+`https://reymartmilitante.dev/sitemap.xml` and the feed is `/feed.xml`.
+Production search discovery and indexing are not guaranteed by metadata.
+
+### Monetization
+
+The article footer supports an optional, clearly labeled first-party sponsor.
+For an approved sponsor, set `BLOG_SPONSOR_NAME` and `BLOG_SPONSOR_URL` to the
+approved name and HTTPS landing page, then rebuild. If unset, there is no ad
+or empty slot. This placement does not load any third-party tracking script.
+
+For Google AdSense, verify site ownership in the owner's publisher account,
+obtain site approval, and configure the required consent setup before enabling
+network tags. Use only the seller lines issued by the approved provider for
+ads.txt. No network ad code, publisher identity, or invented ads.txt is bundled.

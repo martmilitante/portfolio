@@ -117,12 +117,12 @@ export const projectArr = [
     liveUrl: "https://reymartmilitante.dev/",
   },
   {
-    heading: "RankPilot AI",
-    body: "An AI-first SEO operating system that turns website data into clear, prioritized action through crawling, issue detection, recommendations, and professional reports.",
-    image: null,
-    status: "In development",
+    heading: "Crawlvero",
+    body: "An SEO workspace for crawling websites, reviewing audit evidence, prioritizing fixes, and reporting results. The preview shows the V2 design with demo data.",
+    image: "/images/crawlvero-v2.webp",
+    status: "In progress",
     technologies: ["Next.js", "TypeScript", "PostgreSQL", "AI"],
-    codeUrl: "https://github.com/martmilitante/rankpilot-ai",
+    codeUrl: null,
     liveUrl: null,
   },
   {

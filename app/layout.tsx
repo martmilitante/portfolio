@@ -6,26 +6,18 @@ import ScrollProgress from "./components/ScrollProgress";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Toaster } from "sonner";
+import { author, absolute, jsonLd, siteUrl } from "@/lib/site";
 
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://reymartmilitante.com"),
-  title: "Reymart Militante | Fullstack Developer",
-  description:
-    "I build scalable, performant, and elegant web applications. Passionate about crafting exceptional digital experiences with a keen eye for design and a love for clean code.",
-  keywords: [
-    "Reymart Militante",
-    "Fullstack Developer",
-    "Frontend Engineer",
-    "React",
-    "Next.js",
-    "TypeScript",
-    "Node.js",
-    "Laravel",
-    "Philippines",
-    "Web Developer",
-  ],
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: "Reymart Militante | Full-Stack Developer",
+    template: "%s | Reymart Militante",
+  },
+  description: "Reymart Militante builds web applications, APIs, and developer tools with React, TypeScript, and Node.js. Explore projects and practical tech articles.",
+  alternates: { types: { "application/rss+xml": "/feed.xml" } },
   authors: [
     {
       name: "Reymart Militante",
@@ -37,7 +29,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: "https://reymartmilitante.dev",
-    title: "Reymart Militante | Fullstack Developer",
+    title: "Reymart Militante | Full-Stack Developer",
     description: "I build scalable, performant, and elegant web applications.",
     siteName: "Reymart Militante Portfolio",
     images: [
@@ -51,16 +43,16 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Reymart Militante | Fullstack Developer",
+    title: "Reymart Militante | Full-Stack Developer",
     description: "I build scalable, performant, and elegant web applications.",
     images: ["/images/profile.png"],
     creator: "@martmilitante",
   },
   robots: {
-    index: true,
+    index: process.env.VERCEL_ENV !== "preview",
     follow: true,
     googleBot: {
-      index: true,
+      index: process.env.VERCEL_ENV !== "preview",
       follow: true,
       "max-video-preview": -1,
       "max-image-preview": "large",
@@ -83,6 +75,10 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({
+            "@context": "https://schema.org", "@type": "Person", "@id": absolute("/#about"),
+            name: author, url: siteUrl, jobTitle: "Full-Stack Developer",
+          }) }} />
           <ScrollProgress />
           <Toaster position="bottom-right" richColors closeButton />
           {children}

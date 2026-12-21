@@ -21,6 +21,7 @@ const Header = ({ setIsOpen }: IHeader) => {
     { href: "#about", label: "About" },
     { href: "#tools-and-techstacks", label: "Skills" },
     { href: "#projects", label: "Projects" },
+    { href: "/blog", label: "Blog" },
     { href: "#experience", label: "Experience" },
     { href: "#contact", label: "Contact" },
   ];
