@@ -29,6 +29,13 @@ const jwtOptions={issuer:"portfolio-blog-cms",audience:origin?.origin,algorithms
 const cookieOpts={httpOnly:true,secure:true,sameSite:"lax",path:"/"};
 const setCookie=(res,name,value,maxAge)=>res.append("Set-Cookie",stringifySetCookie({name,value,...cookieOpts,maxAge}));
 const through = (req,res,next) => res.setHeader("Cache-Control","private, no-store");
+const expectsJson=req=>req.get("Accept")?.includes("application/json")===true;
+const feedback='<p data-submit-status role="status" aria-live="polite"></p>';
+function afterForm(req,res,next) {
+  if(expectsJson(req))return res.json({ok:true,next});
+  return res.status(303).location(next).type("html").set("Content-Disposition","inline")
+    .send(`<!doctype html><html lang="en"><title>Continue to Blog Studio</title><p><a href="${esc(next)}">Continue to Blog Studio</a></p></html>`);
+}
 app.disable("x-powered-by");
 app.use((req,res,next)=>{
   through(req,res);
@@ -41,13 +48,16 @@ app.use((req,res,next)=>{
   if(req.path==="/robots.txt") return res.type("text").send("User-agent: *\nDisallow: /\n");
   if(!configured) return res.status(503).type("text").send("The editor has not been configured.");
   if(req.get("Host")?.toLowerCase()!==origin.host) return res.status(404).end();
-  if(req.method==="POST" && req.get("Origin")!==origin.origin) return res.status(403).type("text").send("Open the editor directly and try again.");
+  if(req.method==="POST" && req.get("Origin")!==origin.origin) {
+    const message="Open Blog Studio directly in your browser and try again.";
+    return expectsJson(req)?res.status(403).json({error:message}):res.status(403).type("html").set("Content-Disposition","inline").send(wrap("Couldn’t submit",`<p>${esc(message)}</p><a href="/">Back to posts</a>`,false));
+  }
   next();
 });
 app.use(express.static(resolve(root,"public"),{index:false,dotfiles:"deny"}));
 
 function wrap(title,body,admin=true) {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${esc(title)} | Blog Studio</title><link rel="stylesheet" href="/cms.css"></head><body><header><a href="/">Blog Studio</a>${admin?'<form action="/logout" method="post"><button type="submit" class="secondary">Sign out</button></form>':""}</header><main><p class="eyebrow">PRIVATE EDITOR</p><h1>${esc(title)}</h1>${body}</main></body></html>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${esc(title)} | Blog Studio</title><link rel="stylesheet" href="/cms.css">${admin?'<script src="/cms.js" defer></script>':""}</head><body><header><a href="/">Blog Studio</a>${admin?'<form action="/logout" method="post"><button type="submit" class="secondary">Sign out</button></form>':""}</header><main><p class="eyebrow">PRIVATE EDITOR</p><h1>${esc(title)}</h1>${body}</main></body></html>`;
 }
 async function owner(req,res,next) {
   const token=parseCookie(req.headers.cookie??"")[sessionName];
@@ -103,8 +113,8 @@ function editBody(slug="",c={},changed=false,locked=false) {
   const count=Array.isArray(c.media)?c.media.length:0;
   const media=slug?`<section><h2>Attachments</h2><p>${count} of 8 files attached. Draft attachments aren’t public.</p><ul>${(c.media??[]).map(m=>attachmentPreview(slug,m)).join("")}</ul>
   <form id="upload" data-slug="${esc(slug)}"><label>Image or video<input type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" required></label>${field("label","Image alt text or video label","")}${field("transcript","Video transcript (required for video)", "",true,true)}<button type="submit">Upload to draft</button><output aria-live="polite"></output></form></section>
-  <section><h2>Publish</h2><p>Publishing makes this post visible at the portfolio’s public blog URL.</p><a href="${q}/publish" class="button secondary">Review publishing</a></section><script src="/cms.js" defer></script>`:"";
-  return `${changed?'<p role="status">Draft saved.</p>':""}<form action="${slug?q:"/new"}" method="post">${fields}${sections}${field("exampleNote","Example introduction",c.exampleNote,true)}${field("snippet","Code or example",c.snippet,true)}${field("sourceLabel","Reference label",c.source?.[0])}${field("sourceUrl","HTTPS reference URL",c.source?.[1])}<button type="submit">Save draft</button></form>${media}`;
+  <section><h2>Publish</h2><p>Publishing makes this post visible at the portfolio’s public blog URL.</p><a href="${q}/publish" class="button secondary">Review publishing</a></section>`:"";
+  return `${changed?'<p role="status">Draft saved.</p>':""}<form action="${slug?q:"/new"}" method="post" data-studio-action>${fields}${sections}${field("exampleNote","Example introduction",c.exampleNote,true)}${field("snippet","Code or example",c.snippet,true)}${field("sourceLabel","Reference label",c.source?.[0])}${field("sourceUrl","HTTPS reference URL",c.source?.[1])}<button type="submit">Save draft</button>${feedback}</form>${media}`;
 }
 function attachmentPreview(slug, media) {
   try {
@@ -124,7 +134,7 @@ app.post("/new",form,async(req,res)=>{
   const {slug,content}=readPost(req.body);
   const rows=await sql`INSERT INTO public.portfolio_blog_posts (slug,content) VALUES (${slug},${sql.json(content)}) ON CONFLICT (slug) DO NOTHING RETURNING slug`;
   if(!rows.length) throw new InputError("That URL slug already exists. Open its draft or choose a different slug.");
-  res.redirect(303,`/posts/${slug}?saved=1`);
+  afterForm(req,res,`/posts/${slug}?saved=1`);
 });
 app.get("/posts/:slug",async(req,res)=>{
   const post=await find(req.params.slug);
@@ -138,14 +148,14 @@ app.post("/posts/:slug",form,async(req,res)=>{
     SET content=${sql.json(content)} || CASE WHEN content ? 'media' THEN jsonb_build_object('media',content->'media') ELSE '{}'::jsonb END
     WHERE slug=${slug} AND published_at IS NULL RETURNING slug`;
   if(!rows.length) throw new InputError("That draft no longer exists or has been published.");
-  res.redirect(303,`/posts/${slug}?saved=1`);
+  afterForm(req,res,`/posts/${slug}?saved=1`);
 });
 app.get("/posts/:slug/publish",async(req,res)=>{
   const post=await find(req.params.slug);
   if(!post || post.published_at) return res.status(404).end();
   if(post.content.media?.length && process.env.CMS_PUBLIC_MEDIA_READY!=="true")
     return res.status(409).send(wrap("Media delivery isn’t live yet",'<p>This draft will stay private until the public media player is verified.</p><a href="/">Back to posts</a>'));
-  res.send(wrap("Publish this post?",`<p><strong>${esc(post.content.title)}</strong> will become public.</p><form action="/posts/${esc(post.slug)}/publish" method="post"><button type="submit">Publish now</button> <a href="/posts/${esc(post.slug)}">Go back</a></form>`));
+  res.send(wrap("Publish this post?",`<p><strong>${esc(post.content.title)}</strong> will become public.</p><form action="/posts/${esc(post.slug)}/publish" method="post" data-studio-action><button type="submit">Publish now</button> <a href="/posts/${esc(post.slug)}">Go back</a>${feedback}</form>`));
 });
 app.post("/posts/:slug/publish",form,async(req,res)=>{
   const slug=req.params.slug;
@@ -154,8 +164,13 @@ app.post("/posts/:slug/publish",form,async(req,res)=>{
     WHERE slug=${slug} AND published_at IS NULL
       AND (${process.env.CMS_PUBLIC_MEDIA_READY==="true"} OR jsonb_array_length(COALESCE(content->'media','[]'::jsonb))=0)
     RETURNING slug`;
-  if(!rows.length) throw new InputError("Couldn’t publish. Refresh the draft and check if it is still eligible.");
-  res.redirect(303,`/posts/${slug}`);
+  if(!rows.length) {
+    const post=await find(slug);
+    if(post && !post.published_at && post.content.media?.length && process.env.CMS_PUBLIC_MEDIA_READY!=="true")
+      throw new InputError("Media publishing is still disabled. Your draft and its attachments are unchanged.");
+    throw new InputError("Couldn’t publish. Refresh the draft and check if it is still eligible.");
+  }
+  afterForm(req,res,`/posts/${slug}`);
 });
 
 async function previewAttachment(req,res) {
@@ -222,8 +237,8 @@ app.use((_req,res)=>res.status(404).type("text").send("Not found"));
 app.use((err,req,res,_next)=>{
   const userError=err instanceof InputError;
   const message=userError?err.message:"The editor couldn’t finish that request. Try again.";
-  if(req.path.endsWith("/attach") || req.path.endsWith("/sign-upload"))return res.status(userError?400:503).json({error:message});
-  res.status(userError?400:503).send(wrap("Couldn’t complete the request",`<p>${esc(message)}</p><a href="/">Back to posts</a>`));
+  if(expectsJson(req) || req.path.endsWith("/attach") || req.path.endsWith("/sign-upload"))return res.status(userError?400:503).json({error:message});
+  res.status(userError?400:503).type("html").set("Content-Disposition","inline").send(wrap("Couldn’t complete the request",`<p>${esc(message)}</p><a href="/">Back to posts</a>`));
 });
 if(!process.env.VERCEL && process.argv.includes("--serve"))app.listen(process.env.PORT||3000,"127.0.0.1");
 export default app;
