@@ -1,8 +1,10 @@
-import { posts } from "@/lib/posts";
+import { listPosts } from "@/lib/posts";
 import { absolute, author } from "@/lib/site";
 const esc = (value: string) => value.replace(/[&<>\u0022']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" }[char] ?? char));
-export function GET() {
-  const items = posts.map(post => {
+export const dynamic = "force-dynamic";
+export async function GET() {
+  const posts = await listPosts();
+  const items = posts.slice(0, 30).map(post => {
     const url = esc(absolute(`/blog/${post.slug}`));
     return `<item><title>${esc(post.title)}</title><link>${url}</link><guid>${url}</guid><description>${esc(post.description)}</description><pubDate>${new Date(post.published).toUTCString()}</pubDate></item>`;
   }).join("");

@@ -1,7 +1,6 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { posts } from "@/lib/posts";
 
 import Header from "./components/Header";
 import Drawer from "./components/Drawer";
@@ -13,7 +12,7 @@ import Experience from "./components/Experience";
 import Contact from "./components/Contact";
 import { Button } from "@/components/ui/button";
 
-export default function PortfolioHome() {
+export default function PortfolioHome({ latestPosts }: { latestPosts: { slug: string; title: string }[] }) {
   const [isOpen, setIsOpen] = useState(false);
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
 
@@ -108,7 +107,7 @@ export default function PortfolioHome() {
         <section className="mx-auto max-w-6xl px-6 py-16 lg:px-12" aria-labelledby="latest-tech-notes">
           <h2 className="text-3xl font-bold" id="latest-tech-notes">Latest tech notes</h2>
           <p className="mt-2 text-muted-foreground">Practical write-ups on React, TypeScript, and building reliable APIs.</p>
-          <ul className="my-5 space-y-3">{posts.slice(0, 3).map(post => <li key={post.slug}><Link className="underline underline-offset-4" href={"/blog/" + post.slug}>{post.title}</Link></li>)}</ul>
+          <ul className="my-5 space-y-3">{latestPosts.map(post => <li key={post.slug}><Link className="underline underline-offset-4" href={"/blog/" + post.slug}>{post.title}</Link></li>)}</ul>
           <Link className="font-semibold underline underline-offset-4" href="/blog">Read the tech blog</Link>
         </section>
         <Experience />
