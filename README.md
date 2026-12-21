@@ -215,3 +215,23 @@ then explicitly publish with `npm run blog:db -- publish your-slug`. The
 article is available at its URL right away; the list, sitemap and RSS refresh
 on requests after the short cache interval. There is no public writing endpoint
 or automatic publishing.
+
+### Upload blog images and videos
+
+Use the dedicated **private** Vercel Blob store for the portfolio. Connect it
+with Vercel OIDC for hosted reads; use the Blob writer credential privately in
+your trusted terminal alongside the blog database authoring credential. Do not
+put that static writer token in a hosted or client environment.
+
+1. Save a draft with `npm run blog:db -- draft post.json`.
+2. Run `npm run blog:media -- your-slug photo.webp "Short descriptive alt text"`.
+   For a video, run
+   `npm run blog:media -- your-slug demo.mp4 "Search-box demo" transcript.txt`.
+   Describe the actions in the transcript if the demo is silent.
+3. Files stay private while the post is a draft. After explicit publication,
+   the site issues a temporary read-only URL for each attached file. Nothing is
+   uploaded through an unauthenticated public endpoint.
+
+Images: JPEG, PNG, or WebP, up to 10 MiB. Videos: MP4 or WebM, up to 80 MiB.
+A draft can have up to eight attachments. Do not use production authoring secrets
+for preview smoke tests.

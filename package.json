@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "blog:db": "node scripts/blog-db.mjs"
+    "blog:db": "node scripts/blog-db.mjs",
+    "blog:media": "node scripts/blog-media.mjs"
   },
   "dependencies": {
     "@radix-ui/react-avatar": "^1.1.11",
@@ -20,12 +21,14 @@
     "@types/react": "18.2.15",
     "@types/react-dom": "18.2.7",
     "@vercel/analytics": "^2.0.1",
+    "@vercel/blob": "3.0.0",
     "@vercel/speed-insights": "^2.0.0",
     "autoprefixer": "10.4.14",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "eslint": "8.45.0",
     "eslint-config-next": "13.4.12",
+    "file-type": "22.4.0",
     "framer-motion": "^12.34.3",
     "lucide-react": "^0.562.0",
     "next": "14.2.35",
