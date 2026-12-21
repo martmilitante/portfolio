@@ -1,0 +1,30 @@
+{
+  "name": "portfolio-blog-cms",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test",
+    "build": "esbuild client.js --bundle --minify --outfile=public/cms.js",
+    "start": "node index.js --serve"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@vercel/blob": "3.0.0",
+    "arctic": "3.7.0",
+    "cookie": "2.0.2",
+    "express": "5.3.0",
+    "file-type": "22.4.0",
+    "jose": "6.3.1",
+    "postgres": "4.3.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
