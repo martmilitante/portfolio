@@ -57,7 +57,10 @@ try {
     const { slug, content } = validate(JSON.parse(await readFile(arg, "utf8")));
     const result = await sql`INSERT INTO portfolio_blog_posts (slug, content)
       VALUES (${slug}, ${sql.json(content)})
-      ON CONFLICT (slug) DO UPDATE SET content = excluded.content WHERE portfolio_blog_posts.published_at IS NULL
+      ON CONFLICT (slug) DO UPDATE SET content = excluded.content ||
+        CASE WHEN portfolio_blog_posts.content ? 'media'
+          THEN jsonb_build_object('media', portfolio_blog_posts.content->'media') ELSE '{}'::jsonb END
+      WHERE portfolio_blog_posts.published_at IS NULL
       RETURNING slug`;
     if (!result.length) throw new Error("That slug is already published. No changes were made.");
     console.log(`Draft saved: ${slug}`);

@@ -5,7 +5,7 @@ import postgres from "postgres";
 import launchPosts from "./launch-posts.json";
 
 type PostContent = Omit<(typeof launchPosts)[number], "slug" | "published">;
-type Post = PostContent & { slug: string; published: string };
+type Post = PostContent & { slug: string; published: string; media?: unknown };
 type Summary = Pick<Post, "slug" | "title" | "description" | "topic" | "published">;
 
 let db: ReturnType<typeof postgres> | undefined;
