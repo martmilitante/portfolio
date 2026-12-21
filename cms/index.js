@@ -2,7 +2,7 @@ import express from "express";
 import { parseCookie, stringifySetCookie } from "cookie";
 import { GitHub, generateState } from "arctic";
 import { SignJWT, jwtVerify } from "jose";
-import { get, head, issueSignedToken } from "@vercel/blob";
+import { get, head, issueSignedToken, presignUrl } from "@vercel/blob";
 import { handleUploadPresigned } from "@vercel/blob/client";
 import { fileTypeFromBuffer } from "file-type";
 import postgres from "postgres";
@@ -36,7 +36,7 @@ app.use((req,res,next)=>{
     "X-Robots-Tag":"noindex, nofollow, noarchive",
     "Referrer-Policy":"no-referrer",
     "X-Content-Type-Options":"nosniff",
-    "Content-Security-Policy":"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://blob.vercel-storage.com https://*.blob.vercel-storage.com; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
+    "Content-Security-Policy":"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.blob.vercel-storage.com; media-src 'self' https://*.blob.vercel-storage.com; connect-src 'self' https://blob.vercel-storage.com https://*.blob.vercel-storage.com; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
   });
   if(req.path==="/robots.txt") return res.type("text").send("User-agent: *\nDisallow: /\n");
   if(!configured) return res.status(503).type("text").send("The editor has not been configured.");
@@ -101,10 +101,22 @@ function editBody(slug="",c={},changed=false,locked=false) {
     .map(f=>slug&&f[0]==="slug"?`<input type="hidden" name="slug" value="${esc(slug)}">`:field(...f)).join("");
   const sections=Array.from({length:5},(_,i)=>`<fieldset><legend>Section ${i+1}${i?" (optional)":""}</legend>${field(`heading${i+1}`,"Heading",c.sections?.[i]?.[0],false,i>0)}${field(`section${i+1}`,"Text",c.sections?.[i]?.[1],true,i>0)}</fieldset>`).join("");
   const count=Array.isArray(c.media)?c.media.length:0;
-  const media=slug?`<section><h2>Attachments</h2><p>${count} of 8 files attached. Draft attachments aren’t public.</p><ul>${(c.media??[]).map(m=>`<li>${esc(m.label)} <small>${esc(m.kind)}</small></li>`).join("")}</ul>
+  const media=slug?`<section><h2>Attachments</h2><p>${count} of 8 files attached. Draft attachments aren’t public.</p><ul>${(c.media??[]).map(m=>attachmentPreview(slug,m)).join("")}</ul>
   <form id="upload" data-slug="${esc(slug)}"><label>Image or video<input type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" required></label>${field("label","Image alt text or video label","")}${field("transcript","Video transcript (required for video)", "",true,true)}<button type="submit">Upload to draft</button><output aria-live="polite"></output></form></section>
   <section><h2>Publish</h2><p>Publishing makes this post visible at the portfolio’s public blog URL.</p><a href="${q}/publish" class="button secondary">Review publishing</a></section><script src="/cms.js" defer></script>`:"";
   return `${changed?'<p role="status">Draft saved.</p>':""}<form action="${slug?q:"/new"}" method="post">${fields}${sections}${field("exampleNote","Example introduction",c.exampleNote,true)}${field("snippet","Code or example",c.snippet,true)}${field("sourceLabel","Reference label",c.source?.[0])}${field("sourceUrl","HTTPS reference URL",c.source?.[1])}<button type="submit">Save draft</button></form>${media}`;
+}
+function attachmentPreview(slug, media) {
+  try {
+    const {id,kind} = mediaFile(slug,media.pathname);
+    if(id!==media.id || kind!==media.kind) return "";
+    const href=`/posts/${esc(slug)}/media/${esc(id)}`;
+    const label=esc(media.label);
+    const visual=kind==="video"
+      ? `<video controls playsinline preload="metadata" src="${href}" aria-label="${label}"></video>`
+      : `<img loading="lazy" src="${href}" alt="${label}">`;
+    return `<li class="attachment"><p>${label}</p>${visual}${media.transcript?`<details><summary>Video transcript</summary><p>${esc(media.transcript)}</p></details>`:""}</li>`;
+  } catch { return ""; }
 }
 const find=async slug=>isSlug(slug)?(await sql`SELECT slug,content,published_at FROM public.portfolio_blog_posts WHERE slug = ${slug}`)[0]:null;
 app.get("/new",(_req,res)=>res.send(wrap("New draft",editBody())));
@@ -145,6 +157,19 @@ app.post("/posts/:slug/publish",form,async(req,res)=>{
   if(!rows.length) throw new InputError("Couldn’t publish. Refresh the draft and check if it is still eligible.");
   res.redirect(303,`/posts/${slug}`);
 });
+
+async function previewAttachment(req,res) {
+  const p=await find(req.params.slug);
+  const media=Array.isArray(p?.content.media)?p.content.media.find(item=>item?.id===req.params.id):null;
+  if(!media) return res.status(404).end();
+  const file=mediaFile(req.params.slug,media.pathname);
+  if(file.id!==req.params.id || file.kind!==media.kind) return res.status(404).end();
+  const operation=req.method==="HEAD"?"head":"get";
+  const token=await issueSignedToken({pathname:file.pathname,operations:[operation],validUntil:Date.now()+20*60*1000});
+  const {presignedUrl}=await presignUrl(token,{pathname:file.pathname,operation,access:"private"});
+  res.redirect(307,presignedUrl);
+}
+app.route("/posts/:slug/media/:id").head(previewAttachment).get(previewAttachment);
 
 app.post("/posts/:slug/sign-upload",ajax,async(req,res)=>{
   const slug=req.params.slug;
