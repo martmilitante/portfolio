@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Loader2, Mail, Send } from "lucide-react";
 import Link from "next/link";
+import { linkedinUrl } from "@/lib/site";
 import {
   GitHubLogoIcon,
   LinkedInLogoIcon,
@@ -134,7 +135,7 @@ export default function Contact() {
                   },
                   {
                     icon: LinkedInLogoIcon,
-                    href: "https://www.linkedin.com/in/reymart-militante/",
+                    href: linkedinUrl,
                   },
                 ].map((social, index) => {
                   const Icon = social.icon;

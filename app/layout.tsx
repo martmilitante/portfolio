@@ -6,7 +6,7 @@ import ScrollProgress from "./components/ScrollProgress";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Toaster } from "sonner";
-import { author, absolute, jsonLd, siteUrl } from "@/lib/site";
+import { author, absolute, jsonLd, linkedinUrl, siteUrl } from "@/lib/site";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   authors: [
     {
       name: "Reymart Militante",
-      url: "https://www.linkedin.com/in/reymart-militante/",
+      url: linkedinUrl,
     },
   ],
   creator: "Reymart Militante",
