@@ -1,0 +1,115 @@
+{
+  "headline": "Full Stack Software Developer",
+  "specialization": "AI & Agentic Development",
+  "experience": "6+ years",
+  "location": "Tacloban City, Leyte / Cebu City, Philippines",
+  "summary": "Full stack software developer with 6+ years of experience building responsive web applications, RESTful APIs, and data-driven features. I combine React, TypeScript, Node.js, and SQL with hands-on AI-assisted engineering and agentic development, using specification-driven workflows, coding agents, testing, and code review to deliver maintainable software.",
+  "metaDescription": "Reymart Militante is a full stack software developer focused on responsive web applications, RESTful APIs, and AI-assisted engineering. Explore projects and technical articles.",
+  "education": {
+    "institution": "Eastern Visayas State University",
+    "location": "Tacloban City, Leyte",
+    "year": "2019"
+  },
+  "skills": [
+    {
+      "name": "Frontend",
+      "items": [
+        "React",
+        "TypeScript",
+        "JavaScript",
+        "Next.js",
+        "Angular",
+        "Vue.js",
+        "HTML",
+        "CSS",
+        "Tailwind CSS",
+        "Material UI",
+        "Radix UI",
+        "TanStack Query",
+        "React Hook Form"
+      ]
+    },
+    {
+      "name": "Backend & Data",
+      "items": [
+        "Node.js",
+        "Express.js",
+        "C#",
+        "PHP",
+        "Laravel",
+        "REST APIs",
+        "GraphQL",
+        "JWT",
+        "PostgreSQL",
+        "MySQL",
+        "MariaDB",
+        "Redis",
+        "Prisma",
+        "TypeORM",
+        "Zod",
+        "Nodemailer"
+      ]
+    },
+    {
+      "name": "AI & Agentic Development",
+      "items": [
+        "Claude",
+        "OpenAI Codex",
+        "GitHub Copilot",
+        "Prompt engineering",
+        "Agent task orchestration",
+        "Specification-driven development",
+        "AI-assisted code review"
+      ]
+    },
+    {
+      "name": "Testing & Delivery",
+      "items": [
+        "Jest",
+        "React Testing Library",
+        "Supertest",
+        "Git",
+        "GitHub",
+        "Jira",
+        "AWS",
+        "Docker",
+        "Vercel",
+        "CI/CD",
+        "pnpm",
+        "Turborepo"
+      ]
+    }
+  ],
+  "roles": [
+    {
+      "title": "Software Developer III",
+      "company": "Full Scale Teams PH Inc",
+      "date": "2025 – Present",
+      "description": "Develop frontend and backend features with product managers, UX/UI designers, and engineering stakeholders. Build RESTful APIs and integrate frontend features for reliable client-server communication. Apply AI-assisted engineering and agentic development while reviewing generated code for correctness, maintainability, and alignment with requirements; partner with technical leads on code quality and integration."
+    },
+    {
+      "title": "Full Stack Developer",
+      "company": "Noon Dalton",
+      "date": "2023 – 2025",
+      "description": "Developed production web application features with React, C#, TypeORM, Zod, and Material UI. Implemented UX/UI designs, built and integrated RESTful APIs, and supported automated testing with Jest."
+    },
+    {
+      "title": "Frontend Engineer",
+      "company": "SeedTech Philippines Inc",
+      "date": "Sep 2022 – Jul 2023",
+      "description": "Developed responsive interfaces with React and Material UI, translated UX/UI designs, and integrated RESTful services with backend engineers. Worked with PHP/Laravel, MySQL, and AWS across the application stack."
+    },
+    {
+      "title": "Software Developer",
+      "company": "Intechsive Software Development",
+      "date": "Nov 2020 – Jul 2022",
+      "description": "Built responsive frontend features and RESTful API integrations using React, Angular, Node.js, Express.js, and Laravel. Worked with PostgreSQL, WordPress, and AWS to support application delivery and maintenance."
+    },
+    {
+      "title": "Web Developer",
+      "company": "Freelance",
+      "date": "2019 – 2020",
+      "description": "Designed, developed, debugged, and maintained websites and web application features. Configured hosting and server connections and resolved deployment issues."
+    }
+  ]
+}
