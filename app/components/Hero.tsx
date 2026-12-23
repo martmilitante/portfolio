@@ -6,6 +6,8 @@ import { Badge } from "@/components/ui/badge";
 import { ArrowRight, Download, Github, Linkedin, Mail } from "lucide-react";
 import Link from "next/link";
 
+import profile from "@/lib/profile.json";
+
 export default function Hero() {
   return (
     <section
@@ -41,13 +43,15 @@ export default function Hero() {
             </span>
             <br />
             <span className="text-4xl md:text-5xl font-semibold text-muted-foreground tracking-wide">
-              Fullstack Developer
+              {profile.headline}
+            </span>
+            <span className="mt-3 block text-xl md:text-2xl font-medium text-muted-foreground">
+              {profile.specialization}
             </span>
           </h1>
 
           <p className="text-muted-foreground/90 text-lg md:text-lg leading-relaxed max-w-2xl mx-auto mb-12 font-light">
-            Crafting elegant, performant web applications with clean architecture.
-            Specialized in React, Node.js, and modern web technologies.
+            {profile.summary}
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12">
@@ -73,7 +77,7 @@ export default function Hero() {
 
           {/* Floating Tech Stack Badges */}
           <div className="flex flex-wrap justify-center gap-3 opacity-80">
-            {["ReactJs", "TypeScript", "Node.js", "Laravel", "GraphQL"].map(
+            {["React", "TypeScript", "Node.js", "SQL", "AI-assisted engineering"].map(
               (tech, i) => (
                 <motion.div
                   key={tech}

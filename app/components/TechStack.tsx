@@ -3,39 +3,10 @@
 import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 
+import profile from "@/lib/profile.json";
+
 export default function TechStack() {
-  const categories = [
-    {
-      name: "Frontend",
-      items: [
-        "HTML & CSS",
-        "JavaScript",
-        "ReactJs",
-        "VueJs",
-        "Angular",
-        "MUI",
-        "Tanstack Query",
-        "Tailwind CSS",
-        "Shadcn UI",
-      ],
-    },
-    {
-      name: "Backend",
-      items: ["NodeJs", "ExpressJs", "PHP", "Laravel", "GraphQL", ".NET"],
-    },
-    { name: "Database", items: ["Mysql/MariaDB", "TypeORM", "PrismaJs"] },
-    {
-      name: "Tools & Testing",
-      items: [
-        "TypeScript",
-        "Zod",
-        "Git",
-        "Jest",
-        "React Testing Library",
-        "WordPress",
-      ],
-    },
-  ];
+  const categories = profile.skills;
 
   return (
     <section
@@ -61,7 +32,7 @@ export default function TechStack() {
           </p>
         </motion.div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid md:grid-cols-2 gap-6">
           {categories.map((category, index) => (
             <motion.div
               key={index}

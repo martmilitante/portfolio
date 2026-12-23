@@ -3,10 +3,12 @@ import Link from "next/link";
 import About from "../components/About";
 import InformationPage from "../components/InformationPage";
 import { linkedinUrl } from "@/lib/site";
+import profile from "@/lib/profile.json";
+
 
 export const metadata: Metadata = {
   title: "About",
-  description: "Get to know Reymart Militante, a full-stack developer and author of practical software engineering notes.",
+  description: profile.metaDescription,
   alternates: { canonical: "/about" },
 };
 

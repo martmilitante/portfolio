@@ -4,51 +4,10 @@ import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { Briefcase, Calendar } from "lucide-react";
 
+import profile from "@/lib/profile.json";
+
 export default function Experience() {
-  const experiences = [
-    {
-      title: "Software Developer III",
-      company: "Full Scale Teams PH, Inc.",
-      date: "2025 - Present",
-      description:
-        "Working closely with the team to develop new features and improvements for both frontend and backend. Collaborating with UX/UI designers and Product Managers to implement designs and ensure seamless integration. Working closely with tech leads to ensure high quality code standard for functionality and data flow throughout the application. Building RESTful APIs and integrating them with the front-end to handle data communication efficiently.",
-    },
-    {
-      title: "Software Engineer",
-      company: "smartIT - Freelance",
-      date: "2024 - 2026",
-      description:
-        "Leading the development of new features and improvements for both frontend and backend. Collaborating with UX/UI designers and Product Managers to implement designs and ensure seamless integration. Working closely with tech leads to ensure high quality code standard for functionality and data flow throughout the application. Building RESTful APIs and integrating them with the front-end to handle data communication efficiently.",
-    },
-    {
-      title: "Fullstack Developer",
-      company: "NoonDalton",
-      date: "2023 - 2025",
-      description:
-        "Developed new features for both frontend and backend. Collaborated with UX/UI designer and Product Manager to implement designs and ensure seamless integration. Worked closely with tech leads to ensure high quality code standard for functionality and data flow throughout the application. Built RESTful APIs and integrated them with the front-end to handle data communication efficiently.",
-    },
-    {
-      title: "Frontend Engineer",
-      company: "SeedTech Philippines Inc.",
-      date: "2022 - 2023",
-      description:
-        "Developed and maintained user-friendly and responsive front-end. Collaborated with UX/UI designers to implement designs and ensure seamless integration. Built RESTful APIs and integrated them with the front-end to handle data communication efficiently. Worked closely with the back-end team to ensure smooth functionality and data flow throughout the application.",
-    },
-    {
-      title: "Software Developer",
-      company: "Intechsive Software Development",
-      date: "2020 - 2022",
-      description:
-        "Developed and maintained user-friendly and responsive front-end. Collaborated with UX/UI designers to implement designs and ensure seamless integration. Built RESTful APIs and integrated them with the front-end to handle data communication efficiently.",
-    },
-    {
-      title: "Web Developer",
-      company: "Freelance",
-      date: "2019 - 2020",
-      description:
-        "Creating, Designing, Debugging, Troubleshooting, Fixing, Maintaining, Updating and Developing functions and processes on web applications and websites. In charge of connecting the website to server and hosting.",
-    },
-  ];
+  const experiences = profile.roles;
 
   return (
     <section

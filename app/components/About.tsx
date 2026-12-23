@@ -2,24 +2,26 @@
 
 import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
-import { Code2, Briefcase, FolderGit2 } from "lucide-react";
+import { Code2, Briefcase, GraduationCap } from "lucide-react";
+
+import profile from "@/lib/profile.json";
 
 export default function About({ standalone = false }: { standalone?: boolean }) {
   const highlights = [
     {
       icon: <Briefcase className="h-6 w-6 text-emerald-500" />,
-      title: "6+ Years",
+      title: profile.experience,
       description: "Experience",
     },
     {
-      icon: <FolderGit2 className="h-6 w-6 text-slate-500" />,
-      title: "6+ Projects",
-      description: "Completed",
+      icon: <GraduationCap className="h-6 w-6 text-slate-500" />,
+      title: "EVSU",
+      description: "Education",
     },
     {
       icon: <Code2 className="h-6 w-6 text-blue-500" />,
-      title: "Fullstack",
-      description: "Specialization",
+      title: "AI & Agentic",
+      description: "Development",
     },
   ];
 
@@ -40,7 +42,7 @@ export default function About({ standalone = false }: { standalone?: boolean }) 
             </span>
           </h2>
           <p className="text-muted-foreground/90 text-lg max-w-2xl mx-auto font-light">
-            Experienced fullstack developer with a passion for building scalable solutions.
+            {profile.headline} focused on maintainable applications and AI-assisted engineering.
           </p>
         </motion.div>
 
@@ -53,23 +55,13 @@ export default function About({ standalone = false }: { standalone?: boolean }) 
             className="space-y-6"
           >
             <p className="text-lg leading-relaxed text-muted-foreground/90 font-light">
-              I am a passionate Fullstack Developer based in Tacloban City,
-              Leyte, Philippines, with a strong foundation in modern web
-              technologies. My journey in software development started with a
-              curiosity for how things work on the internet, which quickly
-              evolved into a career building robust and scalable applications.
+              {profile.summary}
             </p>
             <p className="text-lg leading-relaxed text-muted-foreground/90 font-light">
-              I specialize in the React ecosystem, particularly ReactJs and
-              Next.js, and have extensive experience with Node.js, PHP, Laravel,
-              and various database technologies like MySQL and Prisma. I believe
-              in writing clean, maintainable code and creating intuitive user
-              experiences.
+              Based in {profile.location}.
             </p>
             <p className="text-lg leading-relaxed text-muted-foreground/90 font-light">
-              When I&apos;m not coding, you can find me exploring new
-              technologies, contributing to open-source projects, or sharing my
-              knowledge with the developer community.
+              Education: {profile.education.institution}, {profile.education.location} ({profile.education.year}).
             </p>
           </motion.div>
 
