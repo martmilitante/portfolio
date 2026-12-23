@@ -8,7 +8,7 @@ import profile from "@/lib/profile.json";
 
 export const metadata: Metadata = {
   title: "About",
-  description: profile.metaDescription,
+  description: `Learn about Reymart Militante’s software engineering experience, ${profile.specialization.toLowerCase()}, education, and technical writing.`,
   alternates: { canonical: "/about" },
 };
 

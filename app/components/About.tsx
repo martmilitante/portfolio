@@ -55,7 +55,7 @@ export default function About({ standalone = false }: { standalone?: boolean }) 
             className="space-y-6"
           >
             <p className="text-lg leading-relaxed text-muted-foreground/90 font-light">
-              {profile.summary}
+              I build responsive applications, integrate reliable APIs, and develop data-driven features. My approach combines React, TypeScript, Node.js, and SQL with specification-driven workflows, coding agents, testing, and code review.
             </p>
             <p className="text-lg leading-relaxed text-muted-foreground/90 font-light">
               Based in {profile.location}.
