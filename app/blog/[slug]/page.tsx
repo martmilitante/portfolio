@@ -5,6 +5,7 @@ import { mediaPath, publishedMedia } from "@/lib/blog-media";
 import { findPost, listPosts } from "@/lib/posts";
 import { absolute, author, jsonLd } from "@/lib/site";
 import { SponsoredPlacement } from "../sponsored-placement";
+import CodeExample from "../CodeExample";
 type Props = { params: { slug: string } };
 export const dynamic = "force-dynamic";
 export async function generateMetadata({params}: Props): Promise<Metadata> {
@@ -22,7 +23,7 @@ export default async function Post({params}: Props) {
   const url = absolute(`/blog/${slug}`);
   const media = publishedMedia(post.media, slug);
   const schema = { "@context": "https://schema.org", "@type": "BlogPosting", headline: title, description, mainEntityOfPage: url, url, datePublished: published, inLanguage: "en", author: { "@type": "Person", name: author, url: absolute("/#about") } };
-  return <main><script type="application/ld+json" dangerouslySetInnerHTML={{__html: jsonLd(schema)}} /><article className="max-w-2xl leading-relaxed"><header className="mb-8"><p className="text-sm text-muted-foreground">{topic} · <time dateTime={published}>{new Intl.DateTimeFormat("en", {dateStyle:"long", timeZone:"UTC"}).format(new Date(published))}</time></p><h1 className="my-3 text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1><p className="text-sm">By <Link className="underline" href="/#about">{author}</Link></p></header><p>{intro}</p>{sections.map(([heading, body]) => <section key={heading} className="mt-7"><h2 className="mb-2 text-xl font-semibold">{heading}</h2><p>{body}</p></section>)}<section className="mt-7"><h2 className="mb-2 text-xl font-semibold">Example</h2><p className="mb-3">{exampleNote}</p><pre className="overflow-x-auto rounded-lg border p-4 text-sm" tabIndex={0}><code>{snippet}</code></pre></section><p className="mt-7 text-sm">Further reading: <a href={source[1]} className="underline">{source[0]}</a></p>{media.map(item => {
+  return <main><script type="application/ld+json" dangerouslySetInnerHTML={{__html: jsonLd(schema)}} /><article className="max-w-2xl leading-relaxed"><header className="mb-8"><p className="text-sm text-muted-foreground">{topic} · <time dateTime={published}>{new Intl.DateTimeFormat("en", {dateStyle:"long", timeZone:"UTC"}).format(new Date(published))}</time></p><h1 className="my-3 text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1><p className="text-sm">By <Link className="underline" href="/#about">{author}</Link></p></header><p>{intro}</p>{sections.map(([heading, body]) => <section key={heading} className="mt-7"><h2 className="mb-2 text-xl font-semibold">{heading}</h2><p>{body}</p></section>)}<section className="mt-7"><h2 className="mb-2 text-xl font-semibold">Example</h2><p className="mb-3">{exampleNote}</p><CodeExample source={snippet} /></section><p className="mt-7 text-sm">Further reading: <a href={source[1]} className="underline">{source[0]}</a></p>{media.map(item => {
     const src = mediaPath(slug, item.id);
     return <figure className="mt-8" key={item.id}>{item.kind === "image"
       ? (

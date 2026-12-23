@@ -67,3 +67,44 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* A dark editor treatment only for blog code examples; the site stays light. */
+.code-editor {
+  min-width: 0;
+  max-width: 100%;
+  background: #1e1e1e;
+  color: #d4d4d4;
+  border: 1px solid #353535;
+  border-radius: 0.5rem;
+}
+
+.code-editor-label {
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid #353535;
+  background: #252526;
+  color: #d4d4d4;
+  font-size: 0.75rem;
+  font-weight: 500;
+  border-radius: 0.5rem 0.5rem 0 0;
+}
+
+.code-editor pre {
+  margin: 0;
+  padding: 1rem;
+  max-width: 100%;
+  overflow-x: auto;
+  white-space: pre;
+  tab-size: 4;
+  font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+
+.code-editor code {
+  font: inherit;
+}
+
+.code-editor pre:focus-visible {
+  outline: 2px solid #d4d4d4;
+  outline-offset: -4px;
+}
