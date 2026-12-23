@@ -17,12 +17,12 @@ export default function PortfolioHome({ latestPosts }: { latestPosts: { slug: st
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <div className="relative min-h-screen overflow-hidden selection:bg-emerald-500/30">
-      <Header setIsOpen={setIsOpen} />
+    <div className="relative min-h-screen selection:bg-slate-200">
+      <Header setIsOpen={setIsOpen} isOpen={isOpen} />
       <Drawer isOpen={isOpen} setIsOpen={setIsOpen}>
         <Button
           variant="ghost"
-          className="justify-start text-base font-semibold hover:text-emerald-400 hover:bg-emerald-600/10 transition-all duration-300 rounded-lg"
+          className="justify-start text-base font-medium"
           asChild
         >
           <a href="/about" onClick={() => setIsOpen(false)}>
@@ -31,7 +31,7 @@ export default function PortfolioHome({ latestPosts }: { latestPosts: { slug: st
         </Button>
         <Button
           variant="ghost"
-          className="justify-start text-base font-semibold hover:text-emerald-400 hover:bg-emerald-600/10 transition-all duration-300 rounded-lg"
+          className="justify-start text-base font-medium"
           asChild
         >
           <a href="#tools-and-techstacks" onClick={() => setIsOpen(false)}>
@@ -40,7 +40,7 @@ export default function PortfolioHome({ latestPosts }: { latestPosts: { slug: st
         </Button>
         <Button
           variant="ghost"
-          className="justify-start text-base font-semibold hover:text-emerald-400 hover:bg-emerald-600/10 transition-all duration-300 rounded-lg"
+          className="justify-start text-base font-medium"
           asChild
         >
           <a href="#projects" onClick={() => setIsOpen(false)}>
@@ -49,7 +49,7 @@ export default function PortfolioHome({ latestPosts }: { latestPosts: { slug: st
         </Button>
         <Button
           variant="ghost"
-          className="justify-start text-base font-semibold hover:text-emerald-400 hover:bg-emerald-600/10 transition-all duration-300 rounded-lg"
+          className="justify-start text-base font-medium"
           asChild
         >
           <a href="#experience" onClick={() => setIsOpen(false)}>
@@ -58,7 +58,7 @@ export default function PortfolioHome({ latestPosts }: { latestPosts: { slug: st
         </Button>
         <Button
           variant="ghost"
-          className="justify-start text-base font-semibold hover:text-emerald-400 hover:bg-emerald-600/10 transition-all duration-300 rounded-lg"
+          className="justify-start text-base font-medium"
           asChild
         >
           <a href="/contact" onClick={() => setIsOpen(false)}>
@@ -75,7 +75,7 @@ export default function PortfolioHome({ latestPosts }: { latestPosts: { slug: st
         <About />
         <TechStack />
         <Projects />
-        <section className="mx-auto max-w-6xl px-6 py-16 lg:px-12" aria-labelledby="latest-tech-notes">
+        <section className="mx-auto max-w-6xl px-5 py-16 sm:px-8" aria-labelledby="latest-tech-notes">
           <h2 className="text-3xl font-bold" id="latest-tech-notes">Latest tech notes</h2>
           <p className="mt-2 text-muted-foreground">Practical write-ups on React, TypeScript, and building reliable APIs.</p>
           <ul className="my-5 space-y-3">{latestPosts.map(post => <li key={post.slug}><Link className="underline underline-offset-4" href={"/blog/" + post.slug}>{post.title}</Link></li>)}</ul>
@@ -86,7 +86,7 @@ export default function PortfolioHome({ latestPosts }: { latestPosts: { slug: st
       </main>
 
       {/* Footer */}
-      <footer className="py-8 text-center text-muted-foreground border-t border-white/10 bg-background/50 backdrop-blur-md">
+      <footer className="py-8 px-5 text-center text-muted-foreground border-t bg-card">
         <TrustLinks />
         <p className="mt-4">
           &copy; {new Date().getFullYear()} Reymart Militante. All rights

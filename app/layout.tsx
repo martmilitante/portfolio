@@ -1,8 +1,6 @@
 import "./globals.css";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
-import { ThemeProvider } from "@/components/theme-provider";
-import ScrollProgress from "./components/ScrollProgress";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Toaster } from "sonner";
@@ -70,23 +68,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning className="scroll-smooth">
+    <html lang="en" className="light">
       <body className={`${inter.className} antialiased`}>
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="dark"
-          enableSystem
-          disableTransitionOnChange
-        >
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({
             "@context": "https://schema.org", "@type": "Person", "@id": absolute("/#about"),
             name: author, url: siteUrl, jobTitle: profile.headline, description: profile.metaDescription,
             sameAs: [linkedinUrl], alumniOf: { "@type": "CollegeOrUniversity", name: profile.education.institution },
           }) }} />
-          <ScrollProgress />
-          <Toaster position="bottom-right" richColors closeButton />
+          <Toaster theme="light" position="bottom-right" richColors closeButton />
           {children}
-        </ThemeProvider>
         <Analytics />
         <SpeedInsights />
       </body>

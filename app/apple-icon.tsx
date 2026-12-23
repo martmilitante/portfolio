@@ -17,7 +17,7 @@ export default function AppleIcon() {
     <div
       style={{
         fontSize: 100,
-        background: "#0f172a",
+        background: "#334155",
         width: "100%",
         height: "100%",
         display: "flex",
@@ -30,9 +30,7 @@ export default function AppleIcon() {
     >
       <span
         style={{
-          backgroundImage: "linear-gradient(to right, #10b981, #475569)",
-          backgroundClip: "text",
-          color: "transparent",
+          color: "#ffffff",
         }}
       >
         RM

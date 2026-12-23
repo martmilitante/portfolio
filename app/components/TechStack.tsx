@@ -1,65 +1,20 @@
-"use client";
-
-import { motion } from "framer-motion";
-import { Card, CardContent } from "@/components/ui/card";
-
 import profile from "@/lib/profile.json";
 
 export default function TechStack() {
-  const categories = profile.skills;
-
   return (
-    <section
-      id="tools-and-techstacks"
-      className="py-24 px-6 lg:px-12 relative bg-foreground/5"
-    >
-      <div className="max-w-6xl mx-auto">
-        <motion.div
-          initial={false}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="text-center mb-16"
-        >
-          <h2 className="text-4xl md:text-5xl font-bold mb-4 tracking-tight">
-            Tech{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-slate-600">
-              Stack
-            </span>
-          </h2>
-          <p className="text-muted-foreground/90 text-lg max-w-2xl mx-auto font-light">
-            The tools and technologies I use to build modern web applications.
-          </p>
-        </motion.div>
-
-        <div className="grid md:grid-cols-2 gap-6">
-          {categories.map((category, index) => (
-            <motion.div
-              key={index}
-              initial={false}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
-            >
-              <Card className="glass-card border-white/10 hover-lift h-full group overflow-hidden relative">
-                <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 to-slate-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                <CardContent className="p-6 relative z-10">
-                  <h3 className="text-xl font-bold mb-6 text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-slate-400">
-                    {category.name}
-                  </h3>
-                  <div className="flex flex-wrap gap-2">
-                    {category.items.map((item, i) => (
-                      <span
-                        key={i}
-                        className="px-3 py-1.5 rounded-full text-sm font-medium bg-foreground/5 border border-white/10 hover:bg-emerald-500/20 hover:border-emerald-500/50 hover:text-emerald-300 transition-all cursor-default"
-                      >
-                        {item}
-                      </span>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
+    <section id="tools-and-techstacks" className="border-b px-5 py-16 sm:px-8 sm:py-20">
+      <div className="mx-auto max-w-6xl">
+        <h2 className="mb-8 text-3xl font-semibold sm:text-4xl">Technical skills</h2>
+        <div className="grid gap-4 md:grid-cols-2">
+          {profile.skills.map((category) => (
+            <article key={category.name} className="min-w-0 rounded-md border bg-card p-5 sm:p-6">
+              <h3 className="mb-4 text-lg font-semibold">{category.name}</h3>
+              <ul className="flex flex-wrap gap-2">
+                {category.items.map((item) => (
+                  <li key={item} className="max-w-full break-words rounded-sm bg-secondary px-2.5 py-1.5 text-sm text-secondary-foreground">{item}</li>
+                ))}
+              </ul>
+            </article>
           ))}
         </div>
       </div>
