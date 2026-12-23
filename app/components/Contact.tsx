@@ -73,7 +73,7 @@ export default function Contact() {
     <section id="contact" className="py-24 px-6 lg:px-12 relative">
       <div className="max-w-5xl mx-auto">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={false}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
@@ -93,7 +93,7 @@ export default function Contact() {
 
         <div className="grid md:grid-cols-2 gap-12">
           <motion.div
-            initial={{ opacity: 0, x: -20 }}
+            initial={false}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: 0.2 }}
@@ -132,10 +132,12 @@ export default function Contact() {
                   {
                     icon: GitHubLogoIcon,
                     href: "https://github.com/martmilitante",
+                    label: "GitHub",
                   },
                   {
                     icon: LinkedInLogoIcon,
                     href: linkedinUrl,
+                    label: "LinkedIn",
                   },
                 ].map((social, index) => {
                   const Icon = social.icon;
@@ -147,7 +149,7 @@ export default function Contact() {
                       className="glass rounded-lg hover:bg-emerald-600/20 hover:text-emerald-400 hover:border-emerald-600/30 transition-all duration-300"
                       asChild
                     >
-                      <Link href={social.href} target="_blank" rel="noreferrer">
+                      <Link href={social.href} target="_blank" rel="noreferrer" aria-label={social.label}>
                         <Icon className="w-5 h-5" />
                       </Link>
                     </Button>
@@ -158,7 +160,7 @@ export default function Contact() {
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, x: 20 }}
+            initial={false}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: 0.4 }}
@@ -186,7 +188,7 @@ export default function Contact() {
                   </div>
                   <div className="absolute -left-[9999px]" aria-hidden="true">
                     <label htmlFor="website">Website</label>
-                    <Input id="website" name="website" tabIndex={-1} autoComplete="off" />
+                    <Input id="website" name="website" tabIndex={-1} autoComplete="off" value={formData.website} onChange={(event) => handleChange("website", event.target.value)} />
                   </div>
                   <div className="space-y-2">
                     <label htmlFor="email" className="text-sm font-semibold text-foreground/90">
@@ -232,6 +234,7 @@ export default function Contact() {
                       className="min-h-[150px] bg-background/30 border-slate-300 dark:border-white/10 focus:border-emerald-600 focus:ring-emerald-600/30 transition-all duration-300 resize-none rounded-lg"
                     />
                   </div>
+                  <p className="text-sm text-muted-foreground">Your contact details and message are sent through EmailJS to deliver your inquiry. See the <Link className="underline" href="/privacy">privacy policy</Link>.</p>
                   <Button
                     type="submit"
                     disabled={formStatus === "sending"}

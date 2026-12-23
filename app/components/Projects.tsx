@@ -20,7 +20,7 @@ export default function Projects() {
     <section id="projects" className="py-24 px-6 lg:px-12 relative">
       <div className="max-w-6xl mx-auto">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={false}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
@@ -41,7 +41,7 @@ export default function Projects() {
           {projectArr.map((project, index) => (
             <motion.div
               key={project.heading}
-              initial={{ opacity: 0, y: 20 }}
+              initial={false}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: index * 0.1 }}

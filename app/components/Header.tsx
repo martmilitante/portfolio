@@ -18,12 +18,12 @@ const Header = ({ setIsOpen }: IHeader) => {
   }, []);
 
   const navLinks = [
-    { href: "#about", label: "About" },
+    { href: "/about", label: "About" },
     { href: "#tools-and-techstacks", label: "Skills" },
     { href: "#projects", label: "Projects" },
     { href: "/blog", label: "Blog" },
     { href: "#experience", label: "Experience" },
-    { href: "#contact", label: "Contact" },
+    { href: "/contact", label: "Contact" },
   ];
 
   return (

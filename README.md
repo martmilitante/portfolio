@@ -159,7 +159,7 @@ See the [Next.js deployment documentation](https://nextjs.org/docs/deployment) f
 
 ## Tech blog and discovery
 
-Published articles are rendered as static HTML from `lib/posts.ts`. Add an
+Published articles are rendered as public server-generated HTML from `lib/posts.ts` and the configured read-only blog database. Add an
 original, reviewed post with its own slug, description, author-visible byline,
 topic, date and helpful references. Preview drafts privately; do not add drafts
 to the public index, RSS feed or sitemap. The production sitemap is
@@ -175,8 +175,9 @@ or empty slot. This placement does not load any third-party tracking script.
 
 For Google AdSense, verify site ownership in the owner's publisher account,
 obtain site approval, and configure the required consent setup before enabling
-network tags. Use only the seller lines issued by the approved provider for
-ads.txt. No network ad code, publisher identity, or invented ads.txt is bundled.
+network tags. The existing `public/ads.txt` contains the publisher’s authorized Google seller line for verification; keep it intact and confirm the public URL remains reachable. The current application does not load Google ad tags. Do not enable Auto ads or other network tags until Google approval and the required consent settings are confirmed. In particular, review Google’s certified CMP requirements for ad serving in the EEA, UK and Switzerland. Confirm that the privacy policy describes any new data handling before enabling ads.
+
+The public `/about`, `/contact`, and `/privacy` routes are linked from navigation or the site-information footer and included in the sitemap. Confirm the privacy notice matches actual provider settings, data retention, and any additional trackers before publication. Never publish generated or copied filler, unreviewed technical claims, or private client code merely to add pages for AdSense.
 
 ## Blog database (Vercel)
 

@@ -67,10 +67,8 @@ export async function POST(request: Request) {
     });
 
     if (!emailResponse.ok) {
-      const providerError = await emailResponse.text();
       console.error("EmailJS request failed", {
         status: emailResponse.status,
-        response: providerError,
       });
       return NextResponse.json(
         { error: "Unable to send your message." },
