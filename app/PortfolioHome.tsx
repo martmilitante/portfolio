@@ -47,6 +47,9 @@ export default function PortfolioHome({ latestPosts }: { latestPosts: { slug: st
             Projects
           </a>
         </Button>
+        <Button variant="ghost" className="justify-start text-base font-medium" asChild>
+          <Link href="/blog" onClick={() => setIsOpen(false)}>Blog</Link>
+        </Button>
         <Button
           variant="ghost"
           className="justify-start text-base font-medium"
@@ -64,9 +67,6 @@ export default function PortfolioHome({ latestPosts }: { latestPosts: { slug: st
           <a href="/contact" onClick={() => setIsOpen(false)}>
             Contact
           </a>
-        </Button>
-        <Button variant="ghost" asChild>
-          <Link href="/blog" onClick={() => setIsOpen(false)}>Blog</Link>
         </Button>
       </Drawer>
 

@@ -110,7 +110,8 @@ export const projectArr = [
   {
     heading: "Reymart Militante Portfolio",
     body: "A personal portfolio designed and built to showcase my work, experience, and approach to creating thoughtful web applications.",
-    image: "/images/portfolio-preview.png",
+    image: null,
+    preview: "portfolio",
     status: "Live",
     technologies: ["Next.js", "TypeScript", "Tailwind CSS"],
     codeUrl: "https://github.com/martmilitante/portfolio",

@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Clock3, ExternalLink, Github, LockKeyhole } from "lucide-react";
 import { projectArr } from "../staticData/data";
+import PortfolioProjectPreview from "./PortfolioProjectPreview";
 
 export default function Projects() {
   return (
@@ -35,7 +36,9 @@ export default function Projects() {
             >
               <Card className="bg-card shadow-none h-full flex flex-col overflow-hidden">
                 <div className="relative h-48 bg-secondary overflow-hidden border-b">
-                  {project.image ? (
+                  {project.preview === "portfolio" ? (
+                    <PortfolioProjectPreview />
+                  ) : project.image ? (
                     <Image
                       src={project.image}
                       alt={`${project.heading} preview`}
@@ -52,7 +55,7 @@ export default function Projects() {
                       )}
                     </div>
                   )}
-                  <Badge className="absolute left-3 top-3 bg-card text-foreground border-border hover:bg-card">
+                  <Badge className={`absolute bg-card text-foreground border-border hover:bg-card ${project.preview === "portfolio" ? "bottom-3 right-3" : "left-3 top-3"}`}>
                     {project.status}
                   </Badge>
                 </div>
