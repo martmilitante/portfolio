@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { Code2, Briefcase, FolderGit2 } from "lucide-react";
 
-export default function About() {
+export default function About({ standalone = false }: { standalone?: boolean }) {
   const highlights = [
     {
       icon: <Briefcase className="h-6 w-6 text-emerald-500" />,
@@ -24,7 +24,7 @@ export default function About() {
   ];
 
   return (
-    <section id="about" className="py-24 px-6 lg:px-12 relative">
+    <section id="about" className={standalone ? "py-12 relative" : "py-24 px-6 lg:px-12 relative"}>
       <div className="max-w-6xl mx-auto">
         <motion.div
           initial={false}

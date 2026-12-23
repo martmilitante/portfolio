@@ -16,7 +16,7 @@ import {
   TwitterLogoIcon,
 } from "@radix-ui/react-icons";
 
-export default function Contact() {
+export default function Contact({ standalone = false }: { standalone?: boolean }) {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -70,7 +70,7 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="py-24 px-6 lg:px-12 relative">
+    <section id="contact" className={standalone ? "py-12 relative" : "py-24 px-6 lg:px-12 relative"}>
       <div className="max-w-5xl mx-auto">
         <motion.div
           initial={false}
@@ -109,14 +109,14 @@ export default function Contact() {
             </div>
 
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-emerald-600/20 to-slate-600/20 flex items-center justify-center text-emerald-500">
+              <div className="w-12 h-12 shrink-0 rounded-lg bg-gradient-to-br from-emerald-600/20 to-slate-600/20 flex items-center justify-center text-emerald-500">
                 <Mail className="w-5 h-5" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="text-sm text-muted-foreground/80 font-light">Email me at</p>
                 <a
                   href="mailto:martmorbos@gmail.com"
-                  className="text-lg font-semibold hover:text-emerald-400 transition-colors duration-300"
+                  className="break-all text-lg font-semibold hover:text-emerald-400 transition-colors duration-300"
                 >
                   martmorbos@gmail.com
                 </a>
@@ -166,7 +166,7 @@ export default function Contact() {
             transition={{ duration: 0.5, delay: 0.4 }}
           >
             <Card className="glass-card border-slate-200 dark:border-white/10 hover:border-emerald-600/40 dark:hover:border-emerald-500/40 transition-all duration-300">
-              <CardContent className="p-8">
+              <CardContent className="p-4 sm:p-8">
                 <form
                   className="space-y-6"
                   onSubmit={handleSubmit}
@@ -256,7 +256,7 @@ export default function Contact() {
                       ? "Message sent successfully. I will get back to you soon."
                       : formStatus === "error"
                         ? "Unable to send your message. Please try again later."
-                        : "Your message will be sent securely."}
+                        : "Your inquiry is sent via EmailJS."}
                   </p>
                 </form>
               </CardContent>

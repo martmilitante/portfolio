@@ -17,7 +17,7 @@ export default function AboutPage() {
       <p className="mt-4 max-w-2xl text-muted-foreground">
         This is my personal developer portfolio and technical blog. I use it to share my work, software engineering concepts, and examples that readers can try themselves.
       </p>
-      <About />
+      <About standalone />
       <section className="max-w-2xl space-y-4 leading-relaxed">
         <h2 className="text-2xl font-semibold">About the technical blog</h2>
         <p>The articles focus on practical development problems: React, TypeScript, Node.js, API reliability and testing. The code examples and references are intended to help readers reproduce each technique and understand why it matters.</p>
