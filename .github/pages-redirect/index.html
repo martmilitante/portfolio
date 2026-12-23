@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, follow">
+    <meta name="referrer" content="no-referrer">
+    <title>Reymart Militante — portfolio moved</title>
+    <script>
+      (() => {
+        const origin = "https://reymartmilitante.dev";
+        const path = location.pathname.replace(/^\/portfolio(?=\/|$)/, "").replace(/\/+$/, "");
+        const homeAnchors = ["#about", "#tools-and-techstacks", "#projects", "#experience", "#contact", "#latest-tech-notes"];
+        // Only known public routes are transferred. Never forward query strings or arbitrary fragments.
+        let destination = origin + "/";
+        if (path === "" || path === "/index.html") {
+          if (homeAnchors.includes(location.hash)) destination += location.hash;
+        } else if (/^\/blog(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)?$/.test(path)) {
+          destination = origin + path;
+        }
+        location.replace(destination);
+      })();
+    </script>
+  </head>
+  <body>
+    <main>
+      <h1>My portfolio has moved</h1>
+      <p>Visit <a href="https://reymartmilitante.dev/" rel="noreferrer">reymartmilitante.dev</a> for my current portfolio and articles.</p>
+      <p><a href="https://reymartmilitante.dev/blog" rel="noreferrer">Read the blog</a></p>
+    </main>
+  </body>
+</html>
