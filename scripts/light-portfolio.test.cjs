@@ -56,3 +56,11 @@ test("neutral text and focus palette meets contrast thresholds on actual surface
   }
   for(const pair of [["ring","background"],["ring","card"],["input","card"]]) assert.ok(ratio(...pair)>=3, pair.join(" / "));
 });
+
+test("blog title links stay discoverable with a neutral accent on all public lists", () => {
+  for (const path of ["app/blog/page.tsx", "app/blog/[slug]/page.tsx", "app/PortfolioHome.tsx"]) {
+    const source = read(path);
+    assert.match(source, /className="underline decoration-primary underline-offset-4"/);
+    assert.doesNotMatch(source, /decoration-(?:emerald|green|teal)-/);
+  }
+});

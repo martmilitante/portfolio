@@ -31,5 +31,5 @@ export default async function Post({params}: Props) {
       ) : <video src={src} controls preload="metadata" playsInline aria-label={item.label} className="w-full rounded-lg border" />}
       {item.kind === "video" && <figcaption className="mt-2 text-sm"><p>{item.label}</p><details className="mt-2"><summary>Video transcript</summary><p className="whitespace-pre-wrap">{item.transcript}</p></details></figcaption>}
     </figure>;
-  })}</article><SponsoredPlacement /><nav aria-label="Related articles" className="mt-10 border-t pt-5"><h2 className="text-lg font-semibold">More tech notes</h2><ul className="mt-3 space-y-2">{posts.filter(other => other.slug !== slug).slice(0, 3).map(other => <li key={other.slug}><Link className="underline" href={`/blog/${other.slug}`}>{other.title}</Link></li>)}</ul></nav></main>;
+  })}</article><SponsoredPlacement /><nav aria-label="Related articles" className="mt-10 border-t pt-5"><h2 className="text-lg font-semibold">More tech notes</h2><ul className="mt-3 space-y-2">{posts.filter(other => other.slug !== slug).slice(0, 3).map(other => <li key={other.slug}><Link className="underline decoration-primary underline-offset-4" href={`/blog/${other.slug}`}>{other.title}</Link></li>)}</ul></nav></main>;
 }

@@ -78,7 +78,7 @@ export default function PortfolioHome({ latestPosts }: { latestPosts: { slug: st
         <section className="mx-auto max-w-6xl px-5 py-16 sm:px-8" aria-labelledby="latest-tech-notes">
           <h2 className="text-3xl font-bold" id="latest-tech-notes">Latest tech notes</h2>
           <p className="mt-2 text-muted-foreground">Practical write-ups on React, TypeScript, and building reliable APIs.</p>
-          <ul className="my-5 space-y-3">{latestPosts.map(post => <li key={post.slug}><Link className="underline underline-offset-4" href={"/blog/" + post.slug}>{post.title}</Link></li>)}</ul>
+          <ul className="my-5 space-y-3">{latestPosts.map(post => <li key={post.slug}><Link className="underline decoration-primary underline-offset-4" href={"/blog/" + post.slug}>{post.title}</Link></li>)}</ul>
           <Link className="font-semibold underline underline-offset-4" href="/blog">Read the tech blog</Link>
         </section>
         <Experience />
