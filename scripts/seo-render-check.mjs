@@ -164,3 +164,33 @@ test("unknown articles stay out of the sitemap and are returned as not found", a
   assert.match(metadata(html, "robots", "name") ?? "", /noindex/i);
   assert.equal(elements(html, "link").find(link => link.rel === "canonical"), undefined);
 });
+
+test("dynamic media rejects unknown assets for GET and HEAD without private redirects", async () => {
+  const path = `/blog/${posts[0].slug}/media/seo-test-unknown-asset`;
+  for (const method of ["GET", "HEAD"]) {
+    const response = await fetch(origin + path, { method, redirect: "manual" });
+    assert.equal(response.status, 404, method);
+    assert.equal(response.headers.get("location"), null, method);
+    assert.equal(response.headers.get("cache-control"), "private, no-store", method);
+  }
+});
+
+test("existing public image optimization and icon routes return image responses", async () => {
+  for (const path of ["/icon", "/apple-icon", "/_next/image?url=%2Fimages%2Fcrawlvero-v2.webp&w=640&q=75"]) {
+    const response = await fetch(origin + path, { redirect: "manual" });
+    assert.equal(response.status, 200, path);
+    assert.match(response.headers.get("content-type") ?? "", /^image\//, path);
+    assert.ok((await response.arrayBuffer()).byteLength > 0, path);
+  }
+});
+
+test("contact API validation and honeypot branches still avoid provider calls", async () => {
+  for (const [body, expected] of [[{}, 400], [{ website: "synthetic-test" }, 200]]) {
+    const response = await fetch(origin + "/api/contact", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    assert.equal(response.status, expected);
+  }
+});

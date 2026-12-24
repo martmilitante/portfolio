@@ -5,12 +5,13 @@ import { findPost } from "@/lib/posts";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-type Context = { params: { slug: string; id: string } };
+type Context = { params: Promise<{ slug: string; id: string }> };
 const headers = { "Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer" };
 
 async function serveMedia({ params }: Context, operation: "get" | "head") {
-  const post = await findPost(params.slug);
-  const media = publishedMedia(post?.media, params.slug).find(item => item.id === params.id);
+  const { slug, id } = await params;
+  const post = await findPost(slug);
+  const media = publishedMedia(post?.media, slug).find(item => item.id === id);
   if (!media) return new Response(null, { status: 404, headers });
 
   try {

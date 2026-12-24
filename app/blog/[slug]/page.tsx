@@ -8,17 +8,17 @@ import { pageMetadata } from "@/lib/site-metadata";
 import { relatedArticles } from "@/lib/blog-discovery.mjs";
 import { SponsoredPlacement } from "../sponsored-placement";
 import CodeExample from "../CodeExample";
-type Props = { params: { slug: string } };
+type Props = { params: Promise<{ slug: string }> };
 export const dynamic = "force-dynamic";
 export async function generateMetadata({params}: Props): Promise<Metadata> {
-  const post = await findPost(params.slug);
+  const post = await findPost((await params).slug);
   if (!post) return {};
   const {title, description, published, slug} = post;
   const path = `/blog/${slug}`;
   return pageMetadata({ title, description, path, published });
 }
 export default async function Post({params}: Props) {
-  const post = await findPost(params.slug);
+  const post = await findPost((await params).slug);
   if (!post) notFound();
   const posts = await listPosts();
   const {title, description, topic, intro, published, sections, snippet, exampleNote, source, slug} = post;

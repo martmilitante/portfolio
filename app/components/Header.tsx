@@ -22,9 +22,9 @@ export default function Header({ setIsOpen, isOpen }: IHeader & { isOpen: boolea
         </Link>
         <div className="hidden items-center gap-6 lg:flex">
           {navLinks.map((link) => (
-            <a key={link.href} href={link.href} className="text-sm font-medium text-muted-foreground hover:text-foreground hover:underline underline-offset-4">
+            <Link key={link.href} href={link.href} className="text-sm font-medium text-muted-foreground hover:text-foreground hover:underline underline-offset-4">
               {link.label}
-            </a>
+            </Link>
           ))}
         </div>
         <Button id="main-menu-toggle" variant="outline" size="icon" className="shrink-0 lg:hidden" aria-haspopup="dialog" aria-expanded={isOpen} onClick={() => setIsOpen(true)}>
