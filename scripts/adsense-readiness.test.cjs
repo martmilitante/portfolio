@@ -8,7 +8,8 @@ test("public trust routes provide headings, canonical URLs and sitemap discovery
   for (const route of ["about", "contact", "privacy"]) {
     const page = read(`app/${route}/page.tsx`);
     assert.match(page, /<h1\b/);
-    assert.ok(page.includes(`canonical: "/${route}"`));
+    assert.ok(page.includes("pageMetadata({"));
+    assert.ok(page.includes(`path: "/${route}"`));
     assert.ok(read("app/sitemap.ts").includes(`"/${route}"`));
   }
 });
@@ -34,6 +35,7 @@ test("the contact form discloses the provider and names social links", () => {
   const contact = read("app/components/Contact.tsx");
   assert.ok(contact.includes('href="/privacy"'));
   assert.ok(contact.includes("aria-label={social.label}"));
+  assert.match(contact, /<Icon aria-hidden="true"[^>]*\/>\s*\{social\.label\}/);
   assert.ok(contact.includes('value={formData.website}'));
   assert.ok(contact.includes("break-all"));
   assert.doesNotMatch(contact, /Your message will be sent securely/);

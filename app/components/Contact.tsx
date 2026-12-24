@@ -109,7 +109,7 @@ export default function Contact({ standalone = false }: { standalone?: boolean }
               <p className="text-sm text-muted-foreground mb-4">
                 Connect on social media
               </p>
-              <div className="flex gap-4">
+              <div className="flex flex-wrap gap-3">
                 {[
                   {
                     icon: GitHubLogoIcon,
@@ -121,18 +121,18 @@ export default function Contact({ standalone = false }: { standalone?: boolean }
                     href: linkedinUrl,
                     label: "LinkedIn",
                   },
-                ].map((social, index) => {
+                ].map((social) => {
                   const Icon = social.icon;
                   return (
                     <Button
-                      key={index}
+                      key={social.href}
                       variant="outline"
-                      size="icon"
                       className="rounded-md"
                       asChild
                     >
                       <Link href={social.href} target="_blank" rel="noreferrer" aria-label={social.label}>
-                        <Icon className="w-5 h-5" />
+                        <Icon aria-hidden="true" className="mr-2 w-5 h-5" />
+                        {social.label}
                       </Link>
                     </Button>
                   );
