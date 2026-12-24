@@ -55,6 +55,14 @@ Run the linter with:
 npm run lint
 ```
 
+After a production build, verify rendered public pages, canonical/social metadata, sitemap, RSS, article structured data, and unknown article 404s:
+
+```bash
+npm run verify:seo
+```
+
+The check starts a local production server using bundled article fixtures, not the published blog database.
+
 ## Project Structure
 
 ```text

@@ -5,6 +5,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Toaster } from "sonner";
 import { author, absolute, jsonLd, linkedinUrl, siteUrl } from "@/lib/site";
+import { pageMetadata } from "@/lib/site-metadata";
 
 import profile from "@/lib/profile.json";
 
@@ -12,13 +13,14 @@ const profileTitle = `${author} | ${profile.headline} | ${profile.specialization
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
+  ...pageMetadata({ title: profileTitle, description: profile.metaDescription, path: "/" }),
   metadataBase: new URL(siteUrl),
+  // Only concrete public pages declare canonicals; do not give missing routes the homepage canonical.
+  alternates: { types: { "application/rss+xml": "/feed.xml" } },
   title: {
     default: profileTitle,
     template: "%s | Reymart Militante",
   },
-  description: profile.metaDescription,
-  alternates: { types: { "application/rss+xml": "/feed.xml" } },
   authors: [
     {
       name: "Reymart Militante",
@@ -26,29 +28,6 @@ export const metadata: Metadata = {
     },
   ],
   creator: "Reymart Militante",
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: "https://reymartmilitante.dev",
-    title: profileTitle,
-    description: profile.metaDescription,
-    siteName: "Reymart Militante Portfolio",
-    images: [
-      {
-        url: "/images/profile.png",
-        width: 800,
-        height: 800,
-        alt: "Reymart Militante",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: profileTitle,
-    description: profile.metaDescription,
-    images: ["/images/profile.png"],
-    creator: "@martmilitante",
-  },
   robots: {
     index: process.env.VERCEL_ENV !== "preview",
     follow: true,
@@ -72,7 +51,7 @@ export default function RootLayout({
       <body className={`${inter.className} antialiased`}>
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({
             "@context": "https://schema.org", "@type": "Person", "@id": absolute("/#about"),
-            name: author, url: siteUrl, jobTitle: profile.headline, description: profile.metaDescription,
+            name: author, url: absolute("/about"), jobTitle: profile.headline, description: profile.metaDescription,
             sameAs: [linkedinUrl], alumniOf: { "@type": "CollegeOrUniversity", name: profile.education.institution },
           }) }} />
           <Toaster theme="light" position="bottom-right" richColors closeButton />

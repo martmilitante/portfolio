@@ -1,20 +1,25 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/site-metadata";
 import Link from "next/link";
 import About from "../components/About";
 import InformationPage from "../components/InformationPage";
-import { linkedinUrl } from "@/lib/site";
+import { absolute, author, jsonLd, linkedinUrl } from "@/lib/site";
 import profile from "@/lib/profile.json";
 
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "About",
   description: `Learn about Reymart Militante’s software engineering experience, ${profile.specialization.toLowerCase()}, education, and technical writing.`,
-  alternates: { canonical: "/about" },
-};
+  path: "/about",
+});
 
 export default function AboutPage() {
   return (
     <InformationPage>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({
+        "@context": "https://schema.org", "@type": "ProfilePage", url: absolute("/about"),
+        mainEntity: { "@type": "Person", "@id": absolute("/#about"), name: author, url: absolute("/about"), sameAs: [linkedinUrl] },
+      }) }} />
       <h1 className="text-4xl font-bold tracking-tight">About Reymart Militante</h1>
       <p className="mt-4 max-w-2xl text-muted-foreground">
         This is my personal developer portfolio and technical blog. I use it to share my work, software engineering concepts, and examples that readers can try themselves.
