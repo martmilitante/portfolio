@@ -6,7 +6,7 @@ A personal portfolio built with Next.js, TypeScript, Tailwind CSS, and Framer Mo
 
 ### Prerequisites
 
-- **Node.js**: Version 18.x or higher ([Download](https://nodejs.org/))
+- **Node.js**: Use 24.x (matches the hosted runtime; dependency engine requirements apply) ([Download](https://nodejs.org/))
 - **npm**: Included with Node.js
 - **Git**: For version control ([Download](https://git-scm.com/))
 
@@ -79,7 +79,7 @@ portfolio/
 
 ## Technology Stack
 
-- [Next.js 14](https://nextjs.org/)
+- [Next.js 16](https://nextjs.org/)
 - [TypeScript](https://www.typescriptlang.org/)
 - [Tailwind CSS](https://tailwindcss.com/)
 - [Radix UI](https://www.radix-ui.com/)
