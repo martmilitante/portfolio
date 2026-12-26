@@ -2,13 +2,13 @@ import express from "express";
 import { parseCookie, stringifySetCookie } from "cookie";
 import { GitHub, generateState } from "arctic";
 import { SignJWT, jwtVerify } from "jose";
-import { get, head, issueSignedToken, presignUrl } from "@vercel/blob";
+import { BlobNotFoundError, get, head, issueSignedToken, presignUrl } from "@vercel/blob";
 import { handleUploadPresigned } from "@vercel/blob/client";
 import { fileTypeFromBuffer } from "file-type";
 import postgres from "postgres";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { esc, readPost, isSlug, mediaFile, required, InputError } from "./model.js";
+import { esc, readPost, isSlug, mediaFile, required, InputError, existingAttachment } from "./model.js";
 
 const app=express();
 const root=dirname(fileURLToPath(import.meta.url));
@@ -43,7 +43,7 @@ app.use((req,res,next)=>{
     "X-Robots-Tag":"noindex, nofollow, noarchive",
     "Referrer-Policy":"no-referrer",
     "X-Content-Type-Options":"nosniff",
-    "Content-Security-Policy":"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.blob.vercel-storage.com; media-src 'self' https://*.blob.vercel-storage.com; connect-src 'self' https://blob.vercel-storage.com https://*.blob.vercel-storage.com; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
+    "Content-Security-Policy":"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.blob.vercel-storage.com; media-src 'self' https://*.blob.vercel-storage.com; connect-src 'self' https://blob.vercel-storage.com https://*.blob.vercel-storage.com https://vercel.com/api/blob/; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
   });
   if(req.path==="/robots.txt") return res.type("text").send("User-agent: *\nDisallow: /\n");
   if(!configured) return res.status(503).type("text").send("The editor has not been configured.");
@@ -112,7 +112,7 @@ function editBody(slug="",c={},changed=false,locked=false) {
   const sections=Array.from({length:5},(_,i)=>`<fieldset><legend>Section ${i+1}${i?" (optional)":""}</legend>${field(`heading${i+1}`,"Heading",c.sections?.[i]?.[0],false,i>0)}${field(`section${i+1}`,"Text",c.sections?.[i]?.[1],true,i>0)}</fieldset>`).join("");
   const count=Array.isArray(c.media)?c.media.length:0;
   const media=slug?`<section><h2>Attachments</h2><p>${count} of 8 files attached. Draft attachments aren’t public.</p><ul>${(c.media??[]).map(m=>attachmentPreview(slug,m)).join("")}</ul>
-  <form id="upload" data-slug="${esc(slug)}"><label>Image or video<input type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" required></label>${field("label","Image alt text or video label","")}${field("transcript","Video transcript (required for video)", "",true,true)}<button type="submit">Upload to draft</button><output aria-live="polite"></output></form></section>
+  <form id="upload" data-slug="${esc(slug)}"><label>Image or video<input type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" required></label>${field("label","Image alt text or video label","")}${field("transcript","Video transcript (required for video)", "",true,true)}<button type="submit">Upload to draft</button> <button type="button" class="secondary" data-cancel-upload disabled>Cancel upload</button><output aria-live="polite"></output><p><small>If an upload fails, retry the same upload. To choose a different file, reload and check existing attachments first.</small></p></form></section>
   <section><h2>Publish</h2><p>Publishing makes this post visible at the portfolio’s public blog URL.</p><a href="${q}/publish" class="button secondary">Review publishing</a></section>`:"";
   return `${changed?'<p role="status">Draft saved.</p>':""}<form action="${slug?q:"/new"}" method="post" data-studio-action>${fields}${sections}${field("exampleNote","Example introduction",c.exampleNote,true)}${field("snippet","Code or example",c.snippet,true)}${field("sourceLabel","Reference label",c.source?.[0])}${field("sourceUrl","HTTPS reference URL",c.source?.[1])}<button type="submit">Save draft</button>${feedback}</form>${media}`;
 }
@@ -222,15 +222,27 @@ app.post("/posts/:slug/attach",ajax,async(req,res)=>{
   const transcript=file.kind==="video"?required(req.body?.transcript,8000,"Video transcript"):undefined;
   const p=await find(slug);
   if(!p || p.published_at) return res.status(409).json({error:"This draft is no longer editable."});
-  const b=await head(file.pathname);
+  const media={id:file.id,pathname:file.pathname,kind:file.kind,label,...(transcript?{transcript}:{})};
+  const prior=existingAttachment(p,media);
+  if(prior==="same") return res.json({ok:true});
+  if(prior==="conflict") return res.status(409).json({error:"The existing attachment has different details."});
+  let b;
+  try { b=await head(file.pathname); }
+  catch(error) {
+    if(error instanceof BlobNotFoundError) return res.status(404).json({code:"BLOB_MISSING",error:"The file has not been uploaded."});
+    throw error;
+  }
   if(b.pathname!==file.pathname || b.contentType!==file.type || b.size<1 || b.size>file.max || await sniff(file.pathname)!==file.type)
     return res.status(400).json({error:"The uploaded file does not match its file type or size limit."});
-  const media={id:file.id,pathname:file.pathname,kind:file.kind,label,...(transcript?{transcript}:{})};
   const rows=await sql`UPDATE public.portfolio_blog_posts
     SET content=jsonb_set(content,'{media}',COALESCE(content->'media','[]'::jsonb) || ${sql.json([media])})
     WHERE slug=${slug} AND published_at IS NULL AND jsonb_array_length(COALESCE(content->'media','[]'::jsonb))<8
       AND NOT (COALESCE(content->'media','[]'::jsonb) @> ${sql.json([{id:file.id}])}) RETURNING slug`;
-  if(!rows.length) return res.status(409).json({error:"The attachment already exists or the draft can’t accept more files."});
+  if(!rows.length) {
+    const current=await find(slug);
+    if(current && !current.published_at && existingAttachment(current,media)==="same") return res.json({ok:true});
+    return res.status(409).json({error:"The attachment already exists or the draft can’t accept more files."});
+  }
   res.json({ok:true});
 });
 app.use((_req,res)=>res.status(404).type("text").send("Not found"));

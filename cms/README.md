@@ -32,3 +32,48 @@ cookie is host-only, HTTP-only and Secure. Upload URLs are short-lived,
 write-only and scoped to a single draft path. Stored files are private until
 they belong to a published post. Validate the CMS under a separate test database
 and store before using the production authoring credential.
+
+## Private media upload troubleshooting and release gate
+
+- The locked Blob SDK (3.0.0) uses the control-plane URL
+  `https://vercel.com/api/blob/` for a direct PUT, and subpaths for multipart
+  uploads. The CMS permits that **path** in its connect-src policy, not the entire
+  origin. The browser's CSP matching does not constrain the path after an HTTP
+  redirect; hosted acceptance must verify the actual signed request and
+  redirect behavior. Do not add a wildcard or disable CSP, or log signed URLs.
+- Preparation (which includes signing and, for multipart, initial setup),
+  transfer and attachment have independent deadlines. The Cancel button aborts
+  the request where supported and prevents late callbacks from attaching.
+  In Blob SDK 3.0.0 the signing fetch does not receive the public abortSignal;
+  cancellation ends the editor wait immediately and fences its late completion.
+  The same abortSignal reaches the SDK's eventual transfer; it cannot save an
+  attachment after cancellation. No raw provider error, URL, or token is shown.
+- Retry retains the same file, label and randomized pathname. First it checks
+  whether that object is already attached or can be attached, and uploads again
+  only when the CMS confirms that Blob reports it missing. The signed write
+  remains non-overwriting, and the SQL mutation remains atomic and idempotent
+  for the exact attachment ID and details. A cancelled or interrupted transfer
+  can leave an unattached object; do not delete anything automatically. Check
+  attachment state before choosing another file, especially after a reload.
+- Run `npm test` and `npm run build` in `cms`. Optional isolated Chromium
+  fixture: with Playwright and Chromium installed locally, run
+  `node scripts/media-browser-check.mjs` (set CHROMIUM_PATH if using an existing
+  Chromium binary). It intercepts every request; no real token, provider upload,
+  login or database is needed. It checks the original CSP denial versus the
+  path-scoped fix, actual bundled SDK and editor interaction, and cancellation.
+
+For hosted acceptance, use a protected Preview connected to a separate test DB and private
+Blob store with the narrowly scoped author workflow. Keep Production
+`CMS_PUBLIC_MEDIA_READY=false`. On Preview, check an unauthenticated/alternate
+account cannot sign or attach, a supported PNG with alt text and a small
+silent MP4 with transcript can be uploaded, previewed, and retried without
+creating duplicate rows, and invalid type/size/path/label or expired URLs fail
+closed. Confirm signed PUT starts at the exact documented path, does not redirect
+elsewhere, and uses the private store; record only status/path class, not URL queries
+or tokens. Until media delivery is ready the publish review and POST must refuse
+the media draft, which must stay absent from public archive, RSS, sitemap and
+media routes. In the protected test environment only, validate the public gate
+with a controlled publish: image response/alt text, MP4 playback and seeking
+(including Safari and range responses), public canonical/metadata, and unknown
+or still-private media rejected. Review evidence before any separate
+authorization for the Production flag. Never use today's actual drafts as test fixtures.
