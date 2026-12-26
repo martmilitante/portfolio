@@ -36,3 +36,10 @@ export function mediaFile(slug, pathname) {
   return {id:hit[1], pathname, ...formats[hit[2]]};
 }
 export const esc = value => String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// Replaying the exact attachment after a lost response is a successful no-op.
+export function existingAttachment(post, media) {
+  const prior=Array.isArray(post?.content?.media)?post.content.media.find(item=>item?.id===media.id):null;
+  if(!prior) return "missing";
+  return ["id","pathname","kind","label","transcript"].every(key=>prior[key]===media[key])?"same":"conflict";
+}

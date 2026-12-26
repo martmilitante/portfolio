@@ -1,37 +1,33 @@
 import { uploadPresigned } from "@vercel/blob/client";
+import { createMediaUpload } from "./media-upload.js";
 const form=document.querySelector("#upload");
-const formats={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","video/mp4":"mp4","video/webm":"webm"};
-form?.addEventListener("submit",async event=>{
-  event.preventDefault();
+if (form) {
   const output=form.querySelector("output");
-  const button=form.querySelector("button");
-  const fields=new FormData(form);
-  const file=form.querySelector("input[type=file]").files[0];
-  const ext=formats[file?.type];
-  const video=file?.type.startsWith("video/");
-  const label=String(fields.get("label")??"").trim();
-  const transcript=String(fields.get("transcript")??"").trim();
-  if(!file||!ext||!label||file.size<1||file.size>(video?80:10)*1024**2||video&&!transcript) {
-    output.textContent="Choose a supported file within the size limit, add a label, and include a transcript for video.";
-    return;
-  }
-  button.disabled=true;
-  const slug=form.dataset.slug;
-  const base=`/posts/${slug}`;
-  const pathname=`blog/${slug}/${crypto.randomUUID()}.${ext}`;
-  try {
-    await uploadPresigned(pathname,file,{access:"private",contentType:file.type,multipart:file.size>5*1024**2,
-      handleUploadUrl:`${base}/sign-upload`,onUploadProgress:p=>{output.textContent=`Uploading… ${Math.round(p.percentage)}%`;}});
-    output.textContent="Checking and attaching the file…";
-    const result=await fetch(`${base}/attach`,{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({pathname,label,transcript})});
-    if(!result.ok){ const e=await result.json().catch(()=>null);throw Error(e?.error??"The draft could not attach this file."); }
-    output.textContent="Attached to draft.";
-    location.reload();
-  } catch(e) { output.textContent=e.message||"Upload failed. Please try again."; }
-  finally {button.disabled=false;}
-});
-
+  const button=form.querySelector("button[type=submit]");
+  const cancel=form.querySelector("[data-cancel-upload]");
+  const inputs=form.querySelectorAll("input, textarea");
+  const session=createMediaUpload({
+    upload:uploadPresigned, fetcher:fetch,
+    onState:({busy,pending,message,complete})=>{
+      output.textContent=message;
+      button.disabled=busy||complete;
+      button.textContent=pending&&!busy?"Retry same upload":"Upload to draft";
+      cancel.disabled=!busy;
+      // Keep the original file and label consistent for a safe retry.
+      for(const input of inputs) input.disabled=pending||busy;
+      if(complete) location.reload();
+    },
+  });
+  form.addEventListener("submit",event=>{
+    event.preventDefault();
+    const fields=new FormData(form);
+    void session.submit({
+      slug:form.dataset.slug,file:form.querySelector("input[type=file]").files[0],
+      label:String(fields.get("label")??"").trim(),transcript:String(fields.get("transcript")??"").trim(),
+    });
+  });
+  cancel.addEventListener("click",()=>session.cancel());
+}
 
 for (const editorForm of document.querySelectorAll("form[data-studio-action]")) {
   editorForm.addEventListener("submit", async event => {
