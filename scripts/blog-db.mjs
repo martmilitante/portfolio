@@ -21,8 +21,8 @@ function validate(post) {
 }
 
 const [command, arg] = process.argv.slice(2);
-if (!["init", "draft", "publish", "check"].includes(command) || (["draft", "publish"].includes(command) && !arg)) {
-  console.error("Usage: npm run blog:db -- init | check | draft <post.json> | publish <slug>");
+if (!["init", "draft", "publish", "check", "revision-schema"].includes(command) || (["draft", "publish"].includes(command) && !arg)) {
+  console.error("Usage: npm run blog:db -- init | check | revision-schema | draft <post.json> | publish <slug>");
   process.exit(2);
 }
 
@@ -34,12 +34,18 @@ if (!url) {
 
 const sql = postgres(url, { max: 1, prepare: false, connect_timeout: 5 });
 try {
-  if (command === "init" || command === "check") {
+  if (command === "revision-schema") {
+    // Admin-only additive migration, never seeds or edits public blog posts.
+    const ddl = await readFile(new URL("../db/blog-revisions.sql", import.meta.url), "utf8");
+    await sql.begin(tx => tx.unsafe(ddl).simple());
+    console.log("Published revision schema prepared. Grant CMS author access separately.");
+  } else if (command === "init" || command === "check") {
     const launch = JSON.parse(await readFile(new URL("../lib/launch-posts.json", import.meta.url), "utf8"));
     if (command === "init") {
       const ddl = await readFile(new URL("../db/blog.sql", import.meta.url), "utf8");
       await sql.begin(async (tx) => {
         await tx.unsafe(ddl).simple();
+        await tx.unsafe(await readFile(new URL("../db/blog-revisions.sql", import.meta.url), "utf8")).simple();
         for (const original of launch) {
           const { slug, content } = validate(original);
           await tx`INSERT INTO portfolio_blog_posts (slug, content, published_at)

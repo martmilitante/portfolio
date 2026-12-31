@@ -12,7 +12,8 @@ export function required(value, max, name) {
   if (typeof value !== "string" || !value.trim() || value.length > max) throw new InputError(`${name} is required and must be at most ${max} characters.`);
   return value.trim();
 }
-export function readPost(b) {
+export function readPost(b, sectionCount = 5) {
+  if (!Number.isInteger(sectionCount) || sectionCount < 5 || sectionCount > 30) throw new InputError("Unsupported section count.");
   const slug = required(b.slug,100,"Slug");
   if (!isSlug(slug)) throw new InputError("Use lowercase words separated by hyphens in the slug.");
   const names = ["title","description","topic","intro","exampleNote","snippet","sourceLabel"];
@@ -21,7 +22,7 @@ export function readPost(b) {
   let src;
   try { src = new URL(required(b.sourceUrl,2000,"Source URL")); } catch { throw new InputError("Enter a valid HTTPS source URL."); }
   if (src.protocol!=="https:" || src.username || src.password) throw new InputError("Enter an HTTPS source URL without credentials.");
-  const fields = [1,2,3,4,5].map(i=>[b[`heading${i}`],b[`section${i}`]]);
+  const fields = Array.from({length:sectionCount},(_,n)=>[b[`heading${n+1}`],b[`section${n+1}`]]);
   const sections=fields.filter(pair=>pair.some(s=>typeof s==="string"&&s.trim())).map(([h,s])=>[required(h,160,"Section heading"),required(s,8000,"Section text")]);
   if (!sections.length || new Set(sections.map(([h])=>h)).size!==sections.length) throw new InputError("Add at least one section, with a unique heading.");
   const [title,description,topic,intro,exampleNote,snippet,sourceLabel]=v;
