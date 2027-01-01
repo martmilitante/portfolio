@@ -149,7 +149,8 @@ See https://vercel.com/docs/environment-variables/managing-environment-variables
 and https://vercel.com/docs/instant-rollback.
 
 Legacy admin-imported content is validated without trimming its stored
-strings or imposing draft-only URL limits. Review and apply forms have a
+strings or imposing draft-only URL limits. Native browser line-ending
+normalization preserves the exact bytes of unchanged text and code. Review and apply forms have a
 bounded 3 MiB request limit; the signed review and both forward and reverse
 comparison pages have explicit size caps. If an exceptional comparison
 would exceed the hosted response limit, the review refuses it before any

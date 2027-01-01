@@ -63,3 +63,14 @@ test("rejects an oversized forward or reverse comparison before emitting an appl
   await assert.rejects(signReview({post:{...review.post,content:proposed},proposed:prior,action:"restore",restoredRevisionId:"1"},key,owner),/too large/);
   await assert.rejects(signReview({post:{...review.post,content:{...content,title:""}},proposed:content,action:"restore",restoredRevisionId:"1"},key,owner));
 });
+
+test("native browser newline normalization preserves unchanged exact code/body bytes",()=>{
+  const previous={...content,title:"Legacy\n title",intro:"\nFirst\r\nSecond",snippet:"\nconst a = 1;\nconst b = 2;",
+    sections:[["Heading","\nLine one\r\nLine two"]]};
+  const body={slug:"first",title:"Renamed",description:previous.description,topic:previous.topic,
+    intro:"\r\nFirst\r\nSecond",snippet:"\r\nconst a = 1;\r\nconst b = 2;",exampleNote:previous.exampleNote,
+    heading1:"Heading",section1:"\r\nLine one\r\nLine two",sourceLabel:previous.source[0],sourceUrl:previous.source[1]};
+  assert.deepEqual(readRevisionFields(body,5,previous),{...previous,title:"Renamed"});
+  assert.equal(readRevisionFields({...body,snippet:"const a = 3;\r\nnext();"},5,previous).snippet,"const a = 3;\nnext();");
+  assert.equal(readRevisionFields({...body,title:"Legacy title"},5,previous).title,previous.title);
+});

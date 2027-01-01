@@ -76,13 +76,27 @@ function validateContent(content) {
   safeSource(content.source[1]); // preserve the exact stored URL on restoration
   return editable(content);
 }
+// Browsers normalize native form line endings. Keep original bytes whenever
+// the submitted field is identical to what the browser showed; normalize
+// genuinely edited textarea values to LF. Text inputs strip CR/LF entirely.
+const browserText = value => value.replace(/\r\n|\r/g,"\n");
+const browserInput = value => value.replace(/[\r\n]/g,"");
+function preserveUnchanged(value, previous, normalize) {
+  if(typeof value!=="string") return value;
+  const normalized=normalize(value);
+  return typeof previous==="string" && normalize(previous)===normalized ? previous : normalized;
+}
 export function readRevisionFields(body, count, previous) {
   if(!Number.isInteger(count) || count<5 || count>30) throw new InputError("Unsupported section count.");
-  const proposed=Object.fromEntries(Object.keys(textLimits).map(name=>[name,body[name]]));
-  proposed.sections=Array.from({length:count},(_,i)=>[body[`heading${i+1}`],body[`section${i+1}`]])
-    .filter(pair=>pair.some(value=>typeof value==="string"&&value.trim()));
-  const canonical=safeSource(body.sourceUrl);
-  proposed.source=[body.sourceLabel,body.sourceUrl===previous.source[1]?previous.source[1]:canonical];
+  const proposed=Object.fromEntries(Object.keys(textLimits).map(name=>[name,preserveUnchanged(body[name],previous[name],
+    name==="title"||name==="topic"?browserInput:browserText)]));
+  proposed.sections=Array.from({length:count},(_,i)=>[
+    preserveUnchanged(body[`heading${i+1}`],previous.sections[i]?.[0],browserInput),
+    preserveUnchanged(body[`section${i+1}`],previous.sections[i]?.[1],browserText)
+  ]).filter(pair=>pair.some(value=>typeof value==="string"&&value.trim()));
+  const source=preserveUnchanged(body.sourceUrl,previous.source[1],browserInput);
+  const canonical=safeSource(source);
+  proposed.source=[preserveUnchanged(body.sourceLabel,previous.source[0],browserInput),source===previous.source[1]?source:canonical];
   return validateContent(proposed);
 }
 export async function loadPublished(sql, slug) { return published(sql,slug); }
@@ -174,7 +188,7 @@ export function reviewBody(review, token) {
   const old=editable(review.post.content);
   const changes=fields.filter(name=>!isDeepStrictEqual(old[name],review.proposed[name]));
   const url=`/posts/${esc(review.post.slug)}`;
-  const diff=changes.map(name=>`<section class="revision-diff"><h2>${esc(name)}</h2><h3>Currently published</h3><pre>${esc(display(old[name]))}</pre><h3>Proposed</h3><pre>${esc(display(review.proposed[name]))}</pre></section>`).join("");
+  const diff=changes.map(name=>`<section class="revision-diff"><h2>${esc(name)}</h2><h3>Currently published</h3><pre>\n${esc(display(old[name]))}</pre><h3>Proposed</h3><pre>\n${esc(display(review.proposed[name]))}</pre></section>`).join("");
   if(!changes.length)return `<p>No content changes to apply.</p><a href="${url}">Return to article</a>`;
   return `<p>Review the exact changed fields below. Applying will update this live article and keep its URL, original publication date and media unchanged. The previous content is saved to history.</p>${diff}<form method="post" action="${url}/revisions/apply" data-studio-action>
     <input type="hidden" name="review" value="${esc(token)}"><button type="submit">${review.action==="restore"?"Restore this revision":"Apply changes to live article"}</button> <a href="${url}">Cancel</a><p data-submit-status role="status" aria-live="polite"></p></form>`;

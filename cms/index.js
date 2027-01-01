@@ -105,7 +105,7 @@ app.get("/",async(_req,res)=>{
   res.send(wrap("Posts",`<p>Write a draft, attach media, then choose when to publish.</p><a class="button" href="/new">New draft</a><ul class="posts">${links||"<li>No posts yet.</li>"}</ul>`));
 });
 function field(name,label,value,long=false,optional=false) {
-  return `<label>${esc(label)}${long?`<textarea name="${name}" ${optional?"":"required"}>${esc(value)}</textarea>`:`<input name="${name}" value="${esc(value)}" ${optional?"":"required"}>`}</label>`;
+  return `<label>${esc(label)}${long?`<textarea name="${name}" ${optional?"":"required"}>\n${esc(value)}</textarea>`:`<input name="${name}" value="${esc(value)}" ${optional?"":"required"}>`}</label>`;
 }
 function editBody(slug="",c={},changed=false,locked=false,revision=null) {
   if(locked && !revision) return `<p>This post is already published. Editing live posts is disabled in this version.</p><a href="https://reymartmilitante.dev/blog/${esc(slug)}">View the public post</a>`;

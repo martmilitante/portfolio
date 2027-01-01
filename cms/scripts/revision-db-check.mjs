@@ -20,7 +20,7 @@ const admin=postgres(url.href,{max:1,prepare:false,idle_timeout:2,connect_timeou
 const origin="https://studio.test";
 const secret="test-only-secret-for-a-disposable-database";
 const owner="123";
-const content={title:"Original",description:"Description",topic:"Test",intro:"Intro",sections:[["Heading","Body"]],exampleNote:"Note",snippet:"Example",source:["Docs","https://example.org/docs"],media:[{id:"11111111-2222-4333-8444-555555555555",kind:"image",pathname:"blog/first/11111111-2222-4333-8444-555555555555.png",label:"Fixture image"}],customMetadata:{keep:true}};
+const content={title:"Original",description:"Description",topic:"Test",intro:"\nIntro\r\nSecond line",sections:[["Heading","\nBody\r\nSecond line"]],exampleNote:"Note",snippet:"\nconst a = 1;\nconst b = 2;",source:["Docs","https://example.org/docs"],media:[{id:"11111111-2222-4333-8444-555555555555",kind:"image",pathname:"blog/first/11111111-2222-4333-8444-555555555555.png",label:"Fixture image"}],customMetadata:{keep:true}};
 let server,publicServer,publicOrigin,lockedServer,reader,author,author2;
 try {
   const [empty]=await admin`SELECT count(*)::int AS total FROM information_schema.tables WHERE table_schema='public'`;
@@ -179,7 +179,7 @@ try {
   assert.equal(history2.length,2);
   assert.equal(history2[0].restored_revision_id,rev1);
   // No-op uses no history snapshot and no update.
-  const noOp=await post("/posts/first/revisions/review",{...fields(live2.version,"Original"),section1:"Body"});
+  const noOp=await post("/posts/first/revisions/review",{...fields(live2.version,"Original"),section1:content.sections[0][1]});
   assert.equal(noOp.status,200);
   assert.match(await noOp.text(),/No content changes/);
   assert.equal((await listRevisions(admin,live2.id)).length,2);
@@ -226,6 +226,7 @@ try {
       await page.getByRole("button",{name:"Review changes",exact:true}).click();
       await page.getByRole("heading",{name:"Review live changes"}).waitFor().catch(async error=>{console.log("Fixture review page",page.url(),(await page.locator("body").innerText()).slice(0,400));throw error;});
       assert.equal(await page.getByRole("button",{name:"Apply changes to live article"}).isVisible(),true);
+      assert.deepEqual(await page.locator(".revision-diff h2").allTextContents(),["title"]);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
       assert.equal((await loadPublished(admin,"first")).content.title,"Original");
       await page.getByRole("link",{name:"Cancel",exact:true}).click();
@@ -235,7 +236,8 @@ try {
       await page.getByRole("button",{name:"Review changes",exact:true}).click();
       await page.getByRole("button",{name:"Apply changes to live article"}).click();
       await page.getByText("Live article updated.",{exact:false}).waitFor();
-      assert.equal((await loadPublished(admin,"first")).content.title,"Browser revised");
+      const browserEdited=(await loadPublished(admin,"first")).content;
+      assert.deepEqual(browserEdited,{...content,title:"Browser revised"});
       await page.getByRole("button",{name:"Review restore"}).first().click();
       await page.getByRole("heading",{name:"Review restoration"}).waitFor();
       await page.getByRole("button",{name:"Restore this revision"}).click();
