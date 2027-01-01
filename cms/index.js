@@ -9,13 +9,13 @@ import postgres from "postgres";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { esc, readPost, isSlug, mediaFile, required, InputError, existingAttachment } from "./model.js";
-import { RevisionConflict, loadPublished, listRevisions, reviewEdit, reviewRestore, signReview, readReview, applyRevision, reviewBody } from "./revisions.js";
+import { RevisionConflict, loadPublished, listRevisions, reviewEdit, reviewRestore, signReview, readReview, applyRevision, reviewBody, revisionFormLimit } from "./revisions.js";
 
 const app=express();
 const root=dirname(fileURLToPath(import.meta.url));
 const ajax=express.json({limit:"32kb"});
 const form=express.urlencoded({extended:false,limit:"100kb"});
-const revisionForm=express.urlencoded({extended:false,limit:"256kb"});
+const revisionForm=express.urlencoded({extended:false,limit:revisionFormLimit});
 const revisionsReady=process.env.CMS_PUBLISHED_EDIT_READY==="true";
 const minutes=60;
 const sessionName="__Host-blog_session";
@@ -178,7 +178,7 @@ function enabledRevisions(req,res,next) {
   if(!revisionsReady) return res.status(404).end();
   next();
 }
-app.post("/posts/:slug/revisions/review",enabledRevisions,form,async(req,res)=>{
+app.post("/posts/:slug/revisions/review",enabledRevisions,revisionForm,async(req,res)=>{
   const review=await reviewEdit(sql,req.params.slug,req.body);
   const token=await signReview(review,key,allowedOwner);
   res.set("Referrer-Policy","same-origin").send(wrap("Review live changes",reviewBody(review,token)));
@@ -291,8 +291,9 @@ app.post("/posts/:slug/attach",ajax,async(req,res)=>{
 app.use((_req,res)=>res.status(404).type("text").send("Not found"));
 app.use((err,req,res,_next)=>{
   const userError=err instanceof InputError;
-  const status=err instanceof RevisionConflict?409:userError?400:503;
-  const message=userError?err.message:"The editor couldn’t finish that request. Try again.";
+  const tooLarge=err?.type==="entity.too.large";
+  const status=err instanceof RevisionConflict?409:userError?400:tooLarge?413:503;
+  const message=userError?err.message:tooLarge?"The submission is too large. Review fewer changes at a time.":"The editor couldn’t finish that request. Try again.";
   if(expectsJson(req) || req.path.endsWith("/attach") || req.path.endsWith("/sign-upload"))return res.status(status).json({error:message});
   res.status(status).type("html").set("Content-Disposition","inline").send(wrap("Couldn’t complete the request",`<p>${esc(message)}</p><a href="/">Back to posts</a>`));
 });

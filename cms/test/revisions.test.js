@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { SignJWT } from "jose";
-import { signReview, readReview, reviewBody, RevisionConflict } from "../revisions.js";
+import { signReview, readReview, reviewBody, readRevisionFields, reviewTokenLimit, revisionFormLimit, RevisionConflict } from "../revisions.js";
 const key=new TextEncoder().encode("fixture-secret-for-local-tests-not-production");
 const owner="123";
 const content={title:"Title",description:"Description",topic:"Test",intro:"Intro",sections:[["Heading","Body"]],exampleNote:"Note",snippet:"Example",source:["Docs","https://example.org/docs"]};
@@ -33,4 +33,33 @@ test("review escapes values and shows explicit apply and no-op states",()=>{
   assert.doesNotMatch(html,/<script>/);
   assert.match(reviewBody({...review,proposed:content},"unused"),/No content changes/);
   assert.doesNotMatch(reviewBody({...review,proposed:content},"unused"),/<form/);
+});
+
+test("long admin articles and exact legacy headings/URLs remain editable and reversible",async()=>{
+  const rawUrl="https://example.org/"+"漢".repeat(7900);
+  const legacy={...content,source:["Reference",new URL(rawUrl).href],
+    sections:Array.from({length:30},(_,i)=>[i===0?"Heading":i===1?" Heading":"Heading "+i,"漢".repeat(8000)])};
+  const body={slug:"first",title:"New title",description:legacy.description,topic:legacy.topic,intro:legacy.intro,
+    exampleNote:legacy.exampleNote,snippet:legacy.snippet,sourceLabel:legacy.source[0],sourceUrl:legacy.source[1]};
+  legacy.sections.forEach(([heading,text],i)=>{body["heading"+(i+1)]=heading;body["section"+(i+1)]=text;});
+  assert.ok(Buffer.byteLength(new URLSearchParams(body).toString())>100*1024);
+  assert.ok(Buffer.byteLength(new URLSearchParams(body).toString())<revisionFormLimit);
+  const proposed=readRevisionFields(body,30,legacy);
+  assert.deepEqual(proposed,{...legacy,title:"New title"});
+  const extended={post:{...review.post,content:legacy},proposed,action:"edit"};
+  const token=await signReview(extended,key,owner);
+  assert.ok(token.length>200000 && token.length<reviewTokenLimit);
+  assert.deepEqual((await readReview(token,"first",key,owner)).proposed,proposed);
+  const reverse={post:{...review.post,content:proposed},proposed:legacy,action:"restore",restoredRevisionId:"1"};
+  const restore=await signReview(reverse,key,owner);
+  assert.deepEqual((await readReview(restore,"first",key,owner)).proposed,legacy);
+  assert.throws(()=>readRevisionFields({...body,sourceUrl:"https://user:pass@example.org"},30,legacy));
+});
+test("rejects an oversized forward or reverse comparison before emitting an apply token",async()=>{
+  const sections=char=>Array.from({length:30},(_,i)=>["Heading "+i,char.repeat(8000)]);
+  const prior={...content,sections:sections("\u0001")};
+  const proposed={...content,sections:sections("\u0002")};
+  await assert.rejects(signReview({post:{...review.post,content:prior},proposed,action:"edit"},key,owner),/too large/);
+  await assert.rejects(signReview({post:{...review.post,content:proposed},proposed:prior,action:"restore",restoredRevisionId:"1"},key,owner),/too large/);
+  await assert.rejects(signReview({post:{...review.post,content:{...content,title:""}},proposed:content,action:"restore",restoredRevisionId:"1"},key,owner));
 });

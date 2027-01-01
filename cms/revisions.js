@@ -1,10 +1,19 @@
 import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { SignJWT, jwtVerify } from "jose";
-import { InputError, isSlug, readPost, esc } from "./model.js";
+import { InputError, isSlug, required, esc } from "./model.js";
 
 export class RevisionConflict extends InputError {}
 const fields = ["title","description","topic","intro","sections","exampleNote","snippet","source"];
+const textLimits = {title:160,description:320,topic:80,intro:8000,exampleNote:8000,snippet:16000};
+// The admin importer accepts an 8K URL before canonical percent-encoding.
+// Keep the canonical legacy URL editable/restorable, independently of draft limits.
+const sourceLimit = 72000;
+export const revisionFormLimit = 3 * 1024 * 1024;
+export const reviewTokenLimit = 2750000;
+// Leave headroom under the hosted 4.5 MB request/response ceiling.
+const reviewPageLimit = 4000000;
+const sizeError = () => new InputError("This comparison is too large to review and safely restore here. Review fewer changes at a time; no changes were made.");
 const idPattern = /^[1-9][0-9]{0,18}$/;
 const versionPattern = /^[a-f0-9]{64}$/;
 const requireVersion = value => {
@@ -38,14 +47,43 @@ function editable(content) {
   // Copy only known textual fields; never touch media or unknown future metadata.
   return Object.fromEntries(fields.map(name => [name,content[name]]));
 }
+function exactText(value, max, name) {
+  required(value,max,name); // validate but preserve the exact stored/entered value
+  return value;
+}
+function safeSource(value) {
+  let url;
+  try { url=new URL(exactText(value,sourceLimit,"Source URL")); } catch {
+    throw new InputError("Enter a valid HTTPS source URL.");
+  }
+  if(url.protocol!=="https:" || url.username || url.password)
+    throw new InputError("Enter an HTTPS source URL without credentials.");
+  exactText(url.href,sourceLimit,"Canonical source URL");
+  return url.href;
+}
 function validateContent(content) {
-  if (!content || !Array.isArray(content.sections) || content.sections.length < 1 || content.sections.length > 30 || !content.sections.every(pair=>Array.isArray(pair)&&pair.length===2&&pair.every(value=>typeof value==="string")) || !Array.isArray(content.source) || content.source.length !== 2)
+  if (!content || !Array.isArray(content.sections) || content.sections.length < 1 || content.sections.length > 30 ||
+      !content.sections.every(pair=>Array.isArray(pair)&&pair.length===2) ||
+      !Array.isArray(content.source) || content.source.length !== 2)
     throw new InputError("This article uses an unsupported content format; no changes were made.");
-  // Validate a snapshot without trimming or normalizing it on restore.
-  const form = {slug:"validation",...editable(content),sourceLabel:content.source[0],sourceUrl:content.source[1]};
-  content.sections.forEach(([h,b],i)=>{form[`heading${i+1}`]=h;form[`section${i+1}`]=b;});
-  readPost(form, Math.max(5,content.sections.length));
+  for(const [name,max] of Object.entries(textLimits)) exactText(content[name],max,name);
+  for(const [heading,body] of content.sections) {
+    exactText(heading,160,"Section heading"); exactText(body,8000,"Section text");
+  }
+  if(new Set(content.sections.map(([heading])=>heading)).size!==content.sections.length)
+    throw new InputError("Add at least one section, with unique headings.");
+  exactText(content.source[0],160,"Source label");
+  safeSource(content.source[1]); // preserve the exact stored URL on restoration
   return editable(content);
+}
+export function readRevisionFields(body, count, previous) {
+  if(!Number.isInteger(count) || count<5 || count>30) throw new InputError("Unsupported section count.");
+  const proposed=Object.fromEntries(Object.keys(textLimits).map(name=>[name,body[name]]));
+  proposed.sections=Array.from({length:count},(_,i)=>[body[`heading${i+1}`],body[`section${i+1}`]])
+    .filter(pair=>pair.some(value=>typeof value==="string"&&value.trim()));
+  const canonical=safeSource(body.sourceUrl);
+  proposed.source=[body.sourceLabel,body.sourceUrl===previous.source[1]?previous.source[1]:canonical];
+  return validateContent(proposed);
 }
 export async function loadPublished(sql, slug) { return published(sql,slug); }
 export async function listRevisions(sql, postId) {
@@ -64,9 +102,9 @@ export async function reviewEdit(sql, slug, body) {
   assertVersion(post,body.version);
   const count = Math.max(5,post.content.sections?.length ?? 0);
   validateContent(post.content);
-  const proposed = readPost(body,count);
-  if (slug !== proposed.slug) throw new InputError("A published article’s URL cannot be changed.");
-  return {post, proposed:proposed.content, action:"edit"};
+  if (slug !== body.slug) throw new InputError("A published article’s URL cannot be changed.");
+  const proposed=readRevisionFields(body,count,post.content);
+  return {post, proposed, action:"edit"};
 }
 export async function reviewRestore(sql, slug, body, id) {
   const post = await published(sql,slug);
@@ -78,14 +116,30 @@ export async function reviewRestore(sql, slug, body, id) {
 // apply one. A short lifetime and exact live baseline prevent stale/replayed writes.
 const issuer = "portfolio-blog-revision";
 const audience = "portfolio-blog-revision-apply";
-export async function signReview(review, key, owner) {
+async function createReviewToken(review, key, owner) {
   return new SignJWT({slug:review.post.slug,version:review.post.version,proposed:review.proposed,
     action:review.action,restoredRevisionId:review.restoredRevisionId ?? null})
     .setProtectedHeader({alg:"HS256"}).setIssuer(issuer).setAudience(audience).setSubject(owner)
     .setIssuedAt().setExpirationTime("20m").sign(key);
 }
+export async function signReview(review, key, owner) {
+  validateContent(review.post.content);
+  validateContent(review.proposed);
+  const token=await createReviewToken(review,key,owner);
+  const reverse={post:{...review.post,content:review.proposed},proposed:editable(review.post.content),
+    action:"restore",restoredRevisionId:"9223372036854775807"};
+  const reverseToken=await createReviewToken(reverse,key,owner);
+  // Never show an Apply button that the parser will reject, or admit an edit
+  // whose exact previous snapshot cannot be reviewed in the reverse direction.
+  for(const [candidate,signed] of [[review,token],[reverse,reverseToken]]) {
+    if(signed.length>reviewTokenLimit ||
+       Buffer.byteLength(new URLSearchParams({review:signed}).toString())>revisionFormLimit ||
+       Buffer.byteLength(reviewBody(candidate,signed))>reviewPageLimit) throw sizeError();
+  }
+  return token;
+}
 export async function readReview(token, slug, key, owner) {
-  if (typeof token !== "string" || token.length>200000) throw new InputError("Invalid review; review the changes again.");
+  if (typeof token !== "string" || token.length>reviewTokenLimit) throw new InputError("Invalid review; review the changes again.");
   let payload;
   try { ({payload}=await jwtVerify(token,key,{issuer,audience,subject:owner,algorithms:["HS256"],requiredClaims:["exp","iat","sub"]})); }
   catch { throw new RevisionConflict("The review expired or is invalid. Reload the article and review again."); }
@@ -102,7 +156,7 @@ export async function applyRevision(sql, review) {
     // Re-read the selected snapshot while holding the post lock before a restore.
     const proposed=review.action==="restore"?await readRevision(tx,post,review.restoredRevisionId):validateContent(review.proposed);
     if(!isDeepStrictEqual(proposed,review.proposed)) throw new RevisionConflict("The reviewed snapshot changed. Review the article again.");
-    const current=editable(post.content);
+    const current=validateContent(post.content);
     if(isDeepStrictEqual(current,proposed)) return {changed:false};
     // History and the update are in one transaction, or neither takes effect.
     const saved=await tx`INSERT INTO public.portfolio_blog_revisions(post_id,previous_content,action,restored_revision_id)

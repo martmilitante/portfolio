@@ -133,14 +133,35 @@ restore, rollback on a failed history insert or content update, media identity,
 owner-only access, and no change to the published list/order/date. Verify the
 public canonical, article body, catalogue, RSS and sitemap. Keep the flag off
 until hosted acceptance and an approved database migration/grant window.
-To disable the feature, set the flag false; leave the history table intact.
-Do not drop history or revert published content by unpublishing.
+Before enabling, record and test the exact known-off Studio deployment, its
+alias, and its database/role binding. The flag is read during process startup;
+changing an environment setting alone does not change a deployed function.
+For rollback, set the flag false for the intended target and deploy/promote
+the verified flag-off build, or use Vercel Instant Rollback only if the
+recorded known-off deployment is eligible (Hobby permits only the previous
+production deployment and rollback disables automatic domain assignment).
+Verify the active Studio alias actually points to the known-off build,
+published editing and apply endpoints are disabled, and drafts, publishing
+and revision history remain intact. Do not drop history or revert published
+content by unpublishing: deployment rollback does not revert database edits.
+Restore article text using the separately reviewed history workflow instead.
+See https://vercel.com/docs/environment-variables/managing-environment-variables
+and https://vercel.com/docs/instant-rollback.
 
-**Local regression fixture:** create a new disposable PostgreSQL-compatible
-database on a loopback high port, then run `BLOG_REVISION_TEST_DATABASE_URL`
+Legacy admin-imported content is validated without trimming its stored
+strings or imposing draft-only URL limits. Review and apply forms have a
+bounded 3 MiB request limit; the signed review and both forward and reverse
+comparison pages have explicit size caps. If an exceptional comparison
+would exceed the hosted response limit, the review refuses it before any
+write; make smaller edits. The draft form retains its existing limit.
+
+**Local regression fixture:** create a new disposable PostgreSQL
+database on a loopback high port with password authentication, then run `BLOG_REVISION_TEST_DATABASE_URL`
 pointing to that database with `npm run test:revisions:db`. The script refuses a
-non-loopback URL or a nonempty public schema. It creates synthetic content and
-fixture roles, so discard the database after the test. To also test the public
+non-loopback URL or a nonempty public schema. It creates synthetic content and distinct authenticated
+fixture reader/author roles, so discard the fresh isolated cluster after the test.
+Both apps run as their actual limited fixture roles; the admin creates schema and
+checks invariants only. To also test the public
 site, first run `npm run build` at repository root and set
 `BLOG_REVISION_TEST_PUBLIC=true`. For the existing optional Chromium workflow,
 build the CMS bundle, provide locally installed Playwright and a Chromium
