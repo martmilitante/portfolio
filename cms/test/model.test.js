@@ -18,3 +18,10 @@ test("media belongs to exactly the draft requested",()=>{
 test("editor templates escape HTML and attribute syntax",()=>{
   assert.equal(esc('<a x="a&b">'),"&lt;a x=&quot;a&amp;b&quot;&gt;");
 });
+test("published revisions preserve more than five existing sections without unbounding the draft form",()=>{
+  const fields={...good,heading6:"Section six",section6:"Sixth body"};
+  assert.equal(readPost(fields).content.sections.length,1);
+  assert.deepEqual(readPost(fields,6).content.sections,[["Heading","Text"],["Section six","Sixth body"]]);
+  assert.throws(()=>readPost(fields,31));
+  assert.throws(()=>readPost(fields,4));
+});

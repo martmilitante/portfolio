@@ -6,7 +6,8 @@
   "scripts": {
     "test": "node --test",
     "build": "esbuild client.js --bundle --minify --outfile=public/cms.js",
-    "start": "node index.js --serve"
+    "start": "node index.js --serve",
+    "test:revisions:db": "node scripts/revision-db-check.mjs"
   },
   "keywords": [],
   "author": "",

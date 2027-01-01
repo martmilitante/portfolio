@@ -77,3 +77,95 @@ with a controlled publish: image response/alt text, MP4 playback and seeking
 (including Safari and range responses), public canonical/metadata, and unknown
 or still-private media rejected. Review evidence before any separate
 authorization for the Production flag. Never use today's actual drafts as test fixtures.
+
+## Editing published articles (opt-in)
+
+The public blog remains on the existing published-only view. To enable safe
+editing, an administrator must first apply the additive schema using
+`npm run blog:db -- revision-schema` from the repository root, with the dedicated
+portfolio database's admin URL supplied privately as `BLOG_DATABASE_ADMIN_URL`.
+This command does not seed, publish, or modify article rows. For a fresh database,
+`init` also creates the revision table.
+
+Grant the **existing dedicated CMS author** SELECT and INSERT only on
+`public.portfolio_blog_revisions` (and USAGE on its identity sequence if required),
+in addition to its existing post permissions. Do not grant UPDATE, DELETE,
+TRUNCATE or ownership on history, or grant any history/table access to the
+public published-view reader. Use the actual role names; verify role membership
+and effective grants rather than assume the names below are literal:
+
+```sql
+GRANT SELECT, INSERT ON public.portfolio_blog_revisions TO cms_author;
+GRANT USAGE ON SEQUENCE public.portfolio_blog_revisions_id_seq TO cms_author;
+```
+
+Check initialization, permissions and rollback on an isolated database while
+`CMS_PUBLISHED_EDIT_READY=false`. Only enable this flag for an authorized,
+tested deployment after the migration and grants are verified. Published
+content remains locked when the flag is absent/false; draft creation and
+publication continue to work. If a migration or grant is missing, the published
+edit fails closed (no live change).
+
+Open a published article, edit its textual fields, then **Review changes**.
+The review shows only changed fields with the current and proposed values.
+Published editor/review pages use a same-origin referrer policy so native
+form submissions retain the exact Origin header (cross-origin referrers are
+still suppressed). The existing exact Origin/host check is never relaxed.
+A separate **Apply changes to live article** action is required; merely viewing
+or reviewing a post does not write to the database. The review lasts 20 minutes
+and is bound to that article, owner and exact baseline. A concurrent change
+(including a restore to identical text) invalidates a pending review. Reload
+and review again. No changes are written if the content is identical.
+
+The update and exact prior-row-content snapshot commit together. Article
+identity, slug, published_at, existing media and other metadata stay unchanged.
+Revision history shows the most recent 50 changes. **Review restore** previews
+the previous text; restoration also records the current text in history so
+it can itself be reversed. There is no delete-history or unpublish action.
+The existing attachment upload pipeline is still draft-only. Public readers
+cannot query the private history. The public page reflects the new content on
+a subsequent GET; catalogue, RSS and sitemap may use the existing 60-second
+summary cache. Revisions do not reset publish dates or feed GUIDs.
+
+Release gate: use a disposable portfolio DB and synthetic content (never live
+articles) to exercise edit review, cancel, apply, repeat/stale/foreign review,
+restore, rollback on a failed history insert or content update, media identity,
+owner-only access, and no change to the published list/order/date. Verify the
+public canonical, article body, catalogue, RSS and sitemap. Keep the flag off
+until hosted acceptance and an approved database migration/grant window.
+Before enabling, record and test the exact known-off Studio deployment, its
+alias, and its database/role binding. The flag is read during process startup;
+changing an environment setting alone does not change a deployed function.
+For rollback, set the flag false for the intended target and deploy/promote
+the verified flag-off build, or use Vercel Instant Rollback only if the
+recorded known-off deployment is eligible (Hobby permits only the previous
+production deployment and rollback disables automatic domain assignment).
+Verify the active Studio alias actually points to the known-off build,
+published editing and apply endpoints are disabled, and drafts, publishing
+and revision history remain intact. Do not drop history or revert published
+content by unpublishing: deployment rollback does not revert database edits.
+Restore article text using the separately reviewed history workflow instead.
+See https://vercel.com/docs/environment-variables/managing-environment-variables
+and https://vercel.com/docs/instant-rollback.
+
+Legacy admin-imported content is validated without trimming its stored
+strings or imposing draft-only URL limits. Native browser line-ending
+normalization preserves the exact bytes of unchanged text and code. Review and apply forms have a
+bounded 3 MiB request limit; the signed review and both forward and reverse
+comparison pages have explicit size caps. If an exceptional comparison
+would exceed the hosted response limit, the review refuses it before any
+write; make smaller edits. The draft form retains its existing limit.
+
+**Local regression fixture:** create a new disposable PostgreSQL
+database on a loopback high port with password authentication, then run `BLOG_REVISION_TEST_DATABASE_URL`
+pointing to that database with `npm run test:revisions:db`. The script refuses a
+non-loopback URL or a nonempty public schema. It creates synthetic content and distinct authenticated
+fixture reader/author roles, so discard the fresh isolated cluster after the test.
+Both apps run as their actual limited fixture roles; the admin creates schema and
+checks invariants only. To also test the public
+site, first run `npm run build` at repository root and set
+`BLOG_REVISION_TEST_PUBLIC=true`. For the existing optional Chromium workflow,
+build the CMS bundle, provide locally installed Playwright and a Chromium
+binary, and set `BLOG_REVISION_TEST_BROWSER=true` (optionally
+`CHROMIUM_PATH`). The browser test intercepts every request and only proxies
+fixture Studio operations to the disposable loopback server.
